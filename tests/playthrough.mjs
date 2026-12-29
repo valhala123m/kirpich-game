@@ -92,12 +92,14 @@ try {
 
   // Рестарт с клавиатуры.
   await browser.key('Space', ' ');
+  // Сразу подхватываем новый полёт автоигроком: на медленном CI между
+  // перезапуском и установкой интервала кирпич успевал упасть за ~0.6 с.
+  await installAutopilot();
   await sleep(150);
   const restarted = await snap();
   check('Пробел на экране поражения перезапускает игру', restarted.state === 'playing' && restarted.score === 0 && !restarted.ui.overVisible);
 
   // Пауза и возврат по P (с автоигроком, чтобы не упасть).
-  await installAutopilot();
   await sleep(900);
   await browser.key('KeyP', 'p', 'p');
   await sleep(350);
