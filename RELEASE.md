@@ -29,6 +29,12 @@
 | Build | локальная сборка + неподписанный манифест; CI и release-workflow подготовлены, но не запускались в GitHub | запустить `ci.yml` на GitHub, затем `release.yml` по тегу; после этого появится проверяемый provenance от GitHub |
 | Dependencies | версия WebView2 SDK закреплена, SHA-512 сверяется; SBOM создаётся | в CI дополнить SBOM подписью/аттестацией (attest-build-provenance уже включён); проверить зеркало NuGet |
 
+### Статус первого реального запуска (29.12.2026)
+
+- Репозиторий `valhala123m/kirpich-game` создан **приватным**; `main` запушен (итоговый commit `00c411f`, тег `v1.7.0`). CI run `52574825937` — **success**: все 12 наборов, сборка `.exe` с проверкой SHA-512 WebView2, упаковка и генерация манифестов прошли на `windows-latest`.
+- Release run `52575873199` по тегу `v1.7.0`: шаги Tests / Build / Package — **success**, но шаг Attest build provenance остановился с сообщением GitHub: *«Feature not available for user-owned private repositories. To enable this feature, please make this repository public.»* Поэтому выгрузка артефактов и подписанная аттестация пока не созданы.
+- Чтобы получить GitHub-подписанную SLSA-аттестацию, владельцу нужно разрешить сделать репозиторий публичным (после проверки: секретов и персональных скриншотов в истории нет) и перезапустить Release workflow. Без публичности остаётся локальный неподписанный `dist/provenance.json`.
+
 ## Ограничения
 
 - GitHub Actions в этом рабочем каталоге не запускались: нет remote. YAML и PowerShell-скрипты проверены локально по содержанию/синтаксису, но первый реальный прогон — после push.
