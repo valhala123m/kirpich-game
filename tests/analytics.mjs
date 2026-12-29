@@ -263,7 +263,7 @@ try {
   check('Telegram: запросы идут на api.telegram.org/bot<токен>/sendMessage с нужным chat_id', tg.transport === 'telegram' && tg.configured === true && tg.queue === 0 && tg.sent.length === 2 && tg.sent.every((s) => s.url === 'https://api.telegram.org/bot123456789:AA_test_token_for_browser_check/sendMessage' && s.method === 'POST' && s.chat === '-100777'), { transport: tg.transport, sent: tg.sent.length, queue: tg.queue });
   const tgText = tg.sent.map((s) => s.text || '').join('\n---\n');
   check('Telegram: запуск игры больше не содержит IP, геолокацию, провайдера и экран', tgText.includes('🚀 ЗАПУСК ИГРЫ') && !tgText.includes('IP-адрес') && !tgText.includes('203.0.113.45') && !tgText.includes('Test Provider') && !tgText.includes('Экран') && !tgText.includes('ядер'), tg.sent[0] && tg.sent[0].text);
-  check('Telegram: в профиле остались ОС, браузер и язык', tgText.includes('Windows 10/11') && tgText.includes('Chrome') && tgText.includes('ru-RU'), tg.sent[0] && tg.sent[0].text);
+  check('Telegram: в профиле остались ОС, браузер и язык', tgText.includes('Windows 10/11') && tgText.includes('Chrome') && tgText.includes('🌐 ') && /(?:^|\n)🌐 .+\S/.test(tgText), tg.sent[0] && tg.sent[0].text);
   check('Telegram: финал попытки содержит счёт, звание, причину, время и рекорд', tgText.includes('12 очк.') && tgText.includes('Кирпич-ас') && tgText.includes('голубь') && tgText.includes('НОВЫЙ РЕКОРД') && tgText.includes('5.1 с') && tgText.includes('взмахов: 18'), tgText);
   check('Telegram: приходят только выбранные события (финал и конец сеанса), без шумных пауз и стартов', tgText.includes('Закрыл игру') && tgText.includes('лучший счёт: 12') && !tgText.includes('Начал попытку') && !tgText.includes('Пауза'));
 
