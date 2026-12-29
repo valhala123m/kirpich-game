@@ -45,7 +45,7 @@ try {
   await sleep(520);
   s = await snap();
   check('после падения видны обе кнопки: «Ещё раз!» и «В меню»', s.state === 'gameover' && s.ui.overVisible && (await visible('#btnRetry')) && (await visible('#btnMenu')) && !(await visible('#btnPauseMenu')), { state: s.state, over: s.ui.overVisible });
-  await browser.shot('screenshots/menu-return-gameover.png');
+  await browser.shot('tests/shots/menu-return-gameover.png');
   const coinsBefore = s.coins;
   const bestBefore = s.best;
   await browser.key('Escape', 'Escape');
@@ -53,7 +53,7 @@ try {
   s = await snap();
   check('Escape на экране поражения возвращает в главное меню', s.state === 'menu' && s.ui.startVisible && !s.ui.overVisible && s.score === 0 && s.obstacles.length === 0 && s.player.deadEyes === false, { state: s.state, score: s.score, obstacles: s.obstacles.length });
   check('после возврата сохранены рекорд и кирпичики', s.best === bestBefore && s.coins === coinsBefore && s.coins >= 5 && s.ui.menuCoins === String(s.coins), { best: s.best, coins: s.coins, menuCoins: s.ui.menuCoins });
-  await browser.shot('screenshots/menu-return-menu.png');
+  await browser.shot('tests/shots/menu-return-menu.png');
 
   // 2. Из меню после возврата открывается мастерская с актуальным кошельком.
   await clickEl('#btnWardrobe');
@@ -79,7 +79,7 @@ try {
   await sleep(480);
   s = await snap();
   check('«В меню» из паузы возвращает меню и отменяет незавершённый полёт', s.state === 'menu' && s.ui.startVisible && !s.ui.pauseVisible && !s.ui.pauseBtnVisible && s.score === 0 && s.obstacles.length === 0 && s.coins === coinsPaused, { state: s.state, coins: s.coins, score: s.score, obstacles: s.obstacles.length });
-  await browser.shot('screenshots/menu-return-pause-to-menu.png');
+  await browser.shot('tests/shots/menu-return-pause-to-menu.png');
 
   // 4. Обычный путь «Ещё раз!» и кнопка паузы не сломались.
   await clickEl('#btnStart');

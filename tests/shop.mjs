@@ -2,7 +2,9 @@
 import { mkdirSync } from 'node:fs';
 import { launch, sleep } from './cdp.mjs';
 
-const shotDir = 'screenshots';
+// Вывод тестов не должен перезаписывать отслеживаемые в git скриншоты:
+// иначе CI видит грязное дерево и провенанс релиза помечается как dirty.
+const shotDir = 'tests/shots';
 mkdirSync(shotDir, { recursive: true });
 const browser = await launch({ width: 1280, height: 960, dpr: 1, port: 9349 });
 const snap = () => browser.eval('window.__brickGame.snapshot()');

@@ -23,6 +23,7 @@ tests/.tmp-*
 # Логи и временные файлы
 *.log
 *.tmp
+.tmp-ghcache/
 !audit/kirpich/evidence/*.log
 Thumbs.db
 .DS_Store
