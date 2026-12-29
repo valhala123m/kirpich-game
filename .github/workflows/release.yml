@@ -1,0 +1,61 @@
+name: Release
+
+# Triggered by a version tag (for example v1.7.0). Before the first run:
+#   git remote add origin <github repo>
+#   git push -u origin main --follow-tags
+# The repository must be public (or have GitHub Actions attestation access) for
+# sigstore-based attestations to be publicly verifiable.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Tests before release
+        shell: pwsh
+        run: ./tools/run-tests.ps1
+      - name: Build executable
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File desktop/build.ps1
+      - name: Package zip + SBOM + SHA256SUMS + local provenance
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-release.ps1
+      # Code signing is intentionally not faked here: an Authenticode
+      # certificate and its secret are required. Add a signing step before
+      # packaging once the certificate is provisioned.
+      - name: Attest build provenance (SLSA via GitHub OIDC / Sigstore)
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: |
+            dist/*.exe
+            dist/*.zip
+            dist/sbom.cdx.json
+            dist/provenance.json
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kirpich-release-${{ github.ref_name }}
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+            dist/sbom.cdx.json
+            dist/provenance.json

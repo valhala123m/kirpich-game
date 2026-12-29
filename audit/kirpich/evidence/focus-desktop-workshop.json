@@ -1,0 +1,152 @@
+[
+  {
+    "tag": "button",
+    "id": "btnWardrobeClose",
+    "cls": "collection-close",
+    "text": "Закрыть мастерскую",
+    "outline": "solid 3px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      922,
+      60,
+      38,
+      38
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "shop-tab is-active",
+    "text": "Облики 1/9",
+    "outline": "solid 2px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      561,
+      187,
+      95,
+      25
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "shop-tab",
+    "text": "Аксессуары 0/3",
+    "outline": "solid 2px rgb(46, 42, 74)",
+    "boxShadow": false,
+    "rect": [
+      663,
+      187,
+      122,
+      25
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "shop-tab",
+    "text": "Следы 0/2",
+    "outline": "solid 2px rgb(46, 42, 74)",
+    "boxShadow": false,
+    "rect": [
+      791,
+      187,
+      88,
+      25
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-selected is-owned",
+    "text": "Красный классик Выбран",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      494,
+      221,
+      221,
+      149
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked",
+    "text": "Рекорд 5 Силикатный Нужен рекорд: 5",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      726,
+      222,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked",
+    "text": "Рекорд 12 Золотой запас Нужен рекорд: 12",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      495,
+      380,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked",
+    "text": "Рекорд 20 Огнеупорный Нужен рекорд: 20",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      726,
+      380,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked",
+    "text": "Рекорд 30 Изумрудный Нужен рекорд: 30",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      495,
+      538,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked",
+    "text": "Рекорд 45 Космический Нужен рекорд: 45",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      726,
+      538,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  }
+]

@@ -1,0 +1,22 @@
+[Unit]
+Description=Kirpich analytics site (Node.js collector + dashboard)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kirpich
+Group=kirpich
+WorkingDirectory=/opt/kirpich-analytics
+EnvironmentFile=/etc/kirpich-analytics/kirpich.env
+ExecStart=/usr/bin/node /opt/kirpich-analytics/server.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/kirpich-analytics
+
+[Install]
+WantedBy=multi-user.target

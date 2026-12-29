@@ -1,0 +1,1753 @@
+{
+  "dims": {
+    "iw": 390,
+    "ih": 844,
+    "docW": 390,
+    "docH": 844,
+    "stage": [
+      390,
+      844
+    ],
+    "vv": {
+      "w": 390,
+      "h": 844
+    }
+  },
+  "states": {
+    "menu": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.5pt (10px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<p class=\"kicker\">Он не умел летать. Но очень старался</p>",
+                      "target": [
+                        ".kicker"
+                      ]
+                    },
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<p class=\"kicker\">Он не умел летать. Но очень старался</p>",
+              "target": [
+                ".kicker"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "messageKey": "complexTextShadows"
+                  },
+                  "relatedNodes": [],
+                  "impact": "serious",
+                  "message": "Element's contrast could not be determined because it uses complex text shadows"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"title-main\">КИРПИЧ</span>",
+              "target": [
+                ".title-main"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's contrast could not be determined because it uses complex text shadows"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "17.2pt (22.8749px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "3:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"title-sub\">который научился летать</span>",
+                      "target": [
+                        ".title-sub"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"title-sub\">который научился летать</span>",
+              "target": [
+                ".title-sub"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.3pt (12.3473px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"controls\">",
+                      "target": [
+                        ".controls"
+                      ]
+                    },
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<p>маши верёвочками, чтобы не упасть</p>",
+              "target": [
+                ".controls > p"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "13.3pt (17.6761px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnStart\" class=\"btn btn-big\" type=\"button\">В первый полёт!</button>",
+                      "target": [
+                        "#btnStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnStart\" class=\"btn btn-big\" type=\"button\">В первый полёт!</button>",
+              "target": [
+                "#btnStart"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.0pt (12px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnWardrobe\" class=\"chip-btn\" type=\"button\" aria-label=\"Мастерская 0: 0 кирпичиков, обликов 1 из 9\">",
+                      "target": [
+                        "#btnWardrobe"
+                      ]
+                    },
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnWardrobe\" class=\"chip-btn\" type=\"button\" aria-label=\"Мастерская 0: 0 кирпичиков, обликов 1 из 9\">",
+              "target": [
+                "#btnWardrobe"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.7pt (10.32px)",
+                    "fontWeight": "bold",
+                    "messageKey": "shortTextContent",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnWardrobe\" class=\"chip-btn\" type=\"button\" aria-label=\"Мастерская 0: 0 кирпичиков, обликов 1 из 9\">",
+                      "target": [
+                        "#btnWardrobe"
+                      ]
+                    },
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element content is too short to determine if it is actual text content"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<b id=\"menuCoins\">0</b>",
+              "target": [
+                "#menuCoins"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.0pt (12px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnAwards\" class=\"chip-btn\" type=\"button\" aria-label=\"Достижения 0/10: медали и достижения, открыто 0 из 10\">\n              <span class=\"chip-medal\" aria-hidden=\"true\">★</span>\n              Достижения <b id=\"awardsCount\">0/10</b>\n            </button>",
+                      "target": [
+                        "#btnAwards"
+                      ]
+                    },
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnAwards\" class=\"chip-btn\" type=\"button\" aria-label=\"Достижения 0/10: медали и достижения, открыто 0 из 10\">\n              <span class=\"chip-medal\" aria-hidden=\"true\">★</span>\n              Достижения <b id=\"awardsCount\">0/10</b>\n            </button>",
+              "target": [
+                "#btnAwards"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "messageKey": "nonBmp"
+                  },
+                  "relatedNodes": [],
+                  "impact": "serious",
+                  "message": "Element content contains only non-text characters"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"chip-medal\" aria-hidden=\"true\">★</span>",
+              "target": [
+                ".chip-medal"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.7pt (10.32px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnAwards\" class=\"chip-btn\" type=\"button\" aria-label=\"Достижения 0/10: медали и достижения, открыто 0 из 10\">\n              <span class=\"chip-medal\" aria-hidden=\"true\">★</span>\n              Достижения <b id=\"awardsCount\">0/10</b>\n            </button>",
+                      "target": [
+                        "#btnAwards"
+                      ]
+                    },
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<b id=\"awardsCount\">0/10</b>",
+              "target": [
+                "#awardsCount"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.0pt (12px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<div class=\"best-line\">Личный рекорд: <b id=\"bestStart\">—</b></div>",
+              "target": [
+                ".best-line"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.9pt (10.5px)",
+                    "fontWeight": "normal",
+                    "messageKey": "shortTextContent",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element content is too short to determine if it is actual text content"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<p class=\"privacy-line\" id=\"privacyLine\">\n            <span id=\"privacyText\">Статистика выключена — данные не отправляются</span> ·\n            <button id=\"btnAnalytics\" class=\"link-btn\" type=\"button\" aria-pressed=\"false\" aria-label=\"Включить статистику\">включить</button>\n          </p>",
+              "target": [
+                "#privacyLine"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.9pt (10.5px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span id=\"privacyText\">Статистика выключена — данные не отправляются</span>",
+              "target": [
+                "#privacyText"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.9pt (10.5px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnAnalytics\" class=\"link-btn\" type=\"button\" aria-pressed=\"false\" aria-label=\"Включить статистику\">включить</button>",
+              "target": [
+                "#btnAnalytics"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.5pt (10px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<section id=\"screenStart\" class=\"overlay overlay-start\" aria-label=\"Стартовый экран\">",
+                      "target": [
+                        "#screenStart"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<div class=\"build-line\">версия 1.7.0</div>",
+              "target": [
+                ".build-line"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32,
+      "inapplicable": 59
+    },
+    "workshop-skins": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "13.1pt (17.4161px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"collection-card wardrobe-card\">",
+                      "target": [
+                        ".wardrobe-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<h2 id=\"wardrobeTitle\">Мастерская кирпича</h2>",
+              "target": [
+                "#wardrobeTitle"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"collection-card wardrobe-card\">",
+                      "target": [
+                        ".wardrobe-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<p id=\"wardrobeHint\" class=\"collection-sub\" aria-live=\"polite\" aria-atomic=\"true\">Облики за рекорд открываются бесплатно, остальные покупаются за кирпичики с полётов.</p>",
+              "target": [
+                "#wardrobeHint"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "imgNode",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock\">Рекорд 5</span>",
+                      "target": [
+                        "button[data-skin=\"silicate\"] > .skin-preview > .skin-lock"
+                      ]
+                    },
+                    {
+                      "html": "<canvas width=\"440\" height=\"190\" aria-hidden=\"true\"></canvas>",
+                      "target": [
+                        "button[data-skin=\"silicate\"] > .skin-preview > canvas[width=\"440\"][height=\"190\"]"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined because element contains an image node"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock\">Рекорд 5</span>",
+              "target": [
+                "button[data-skin=\"silicate\"] > .skin-preview > .skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "imgNode",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock\">Рекорд 12</span>",
+                      "target": [
+                        "button[data-skin=\"gold\"] > .skin-preview > .skin-lock"
+                      ]
+                    },
+                    {
+                      "html": "<canvas width=\"440\" height=\"190\" aria-hidden=\"true\"></canvas>",
+                      "target": [
+                        "button[data-skin=\"gold\"] > .skin-preview > canvas[width=\"440\"][height=\"190\"]"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined because element contains an image node"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock\">Рекорд 12</span>",
+              "target": [
+                "button[data-skin=\"gold\"] > .skin-preview > .skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "imgNode",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock\">Рекорд 20</span>",
+                      "target": [
+                        "button[data-skin=\"fireclay\"] > .skin-preview > .skin-lock"
+                      ]
+                    },
+                    {
+                      "html": "<canvas width=\"440\" height=\"190\" aria-hidden=\"true\"></canvas>",
+                      "target": [
+                        "button[data-skin=\"fireclay\"] > .skin-preview > canvas[width=\"440\"][height=\"190\"]"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined because element contains an image node"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock\">Рекорд 20</span>",
+              "target": [
+                "button[data-skin=\"fireclay\"] > .skin-preview > .skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "imgNode",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock\">Рекорд 30</span>",
+                      "target": [
+                        "button[data-skin=\"emerald\"] > .skin-preview > .skin-lock"
+                      ]
+                    },
+                    {
+                      "html": "<canvas width=\"440\" height=\"190\" aria-hidden=\"true\"></canvas>",
+                      "target": [
+                        "button[data-skin=\"emerald\"] > .skin-preview > canvas[width=\"440\"][height=\"190\"]"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined because element contains an image node"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock\">Рекорд 30</span>",
+              "target": [
+                "button[data-skin=\"emerald\"] > .skin-preview > .skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "imgNode",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock\">Рекорд 45</span>",
+                      "target": [
+                        "button[data-skin=\"cosmos\"] > .skin-preview > .skin-lock"
+                      ]
+                    },
+                    {
+                      "html": "<canvas width=\"440\" height=\"190\" aria-hidden=\"true\"></canvas>",
+                      "target": [
+                        "button[data-skin=\"cosmos\"] > .skin-preview > canvas[width=\"440\"][height=\"190\"]"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined because element contains an image node"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock\">Рекорд 45</span>",
+              "target": [
+                "button[data-skin=\"cosmos\"] > .skin-preview > .skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock is-price\">Купить · 45</span>",
+                      "target": [
+                        "button[data-skin=\"marble\"] > .skin-preview > .is-price.skin-lock"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock is-price\">Купить · 45</span>",
+              "target": [
+                "button[data-skin=\"marble\"] > .skin-preview > .is-price.skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock is-price\">Купить · 55</span>",
+                      "target": [
+                        "button[data-skin=\"rust\"] > .skin-preview > .is-price.skin-lock"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock is-price\">Купить · 55</span>",
+              "target": [
+                "button[data-skin=\"rust\"] > .skin-preview > .is-price.skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "8.3pt (11px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"skin-lock is-price\">Купить · 90</span>",
+                      "target": [
+                        "button[data-skin=\"neon\"] > .skin-preview > .is-price.skin-lock"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"skin-lock is-price\">Купить · 90</span>",
+              "target": [
+                "button[data-skin=\"neon\"] > .skin-preview > .is-price.skin-lock"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.6pt (12.7372px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnWardrobeDone\" class=\"btn collection-done\" type=\"button\">Так и летим!</button>",
+                      "target": [
+                        "#btnWardrobeDone"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnWardrobeDone\" class=\"btn collection-done\" type=\"button\">Так и летим!</button>",
+              "target": [
+                "#btnWardrobeDone"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "label-content-name-mismatch",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "serious",
+                  "message": "Unable to determine if the visible text is part of the accessible name"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnWardrobeClose\" class=\"collection-close\" type=\"button\" aria-label=\"Закрыть мастерскую\"><span aria-hidden=\"true\">×</span></button>",
+              "target": [
+                "#btnWardrobeClose"
+              ],
+              "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 34,
+      "inapplicable": 56
+    },
+    "pause": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "12.9pt (17.1562px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnResume\" class=\"btn\" type=\"button\">Продолжить</button>",
+                      "target": [
+                        "#btnResume"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnResume\" class=\"btn\" type=\"button\">Продолжить</button>",
+              "target": [
+                "#btnResume"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.3pt (12.3473px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnPauseMenu\" class=\"btn btn-quiet\" type=\"button\">В меню</button>",
+                      "target": [
+                        "#btnPauseMenu"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnPauseMenu\" class=\"btn btn-quiet\" type=\"button\">В меню</button>",
+              "target": [
+                "#btnPauseMenu"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32,
+      "inapplicable": 59
+    },
+    "gameover": {
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "14.6pt (19.4957px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "3:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"stamp\" aria-hidden=\"true\">БРЯК!</div>",
+                      "target": [
+                        ".stamp"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<div class=\"stamp\" aria-hidden=\"true\">БРЯК!</div>",
+              "target": [
+                ".stamp"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "16.8pt (22.355px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "3:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<h2 id=\"overTitle\">Полёт окончен</h2>",
+              "target": [
+                "#overTitle"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.6pt (10.1377px)",
+                    "fontWeight": "normal",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<p id=\"deathCause\" class=\"cause-line\">Техническая посадка. Всё по плану.</p>",
+              "target": [
+                "#deathCause"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.2pt (9.61786px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"score-label\">Очки</span>",
+              "target": [
+                ".score-box:nth-child(1) > .score-label"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "21.4pt (28.5936px)",
+                    "fontWeight": "bold",
+                    "messageKey": "shortTextContent",
+                    "expectedContrastRatio": "3:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element content is too short to determine if it is actual text content"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<strong id=\"finalScore\" class=\"score-num\">0</strong>",
+              "target": [
+                "#finalScore"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "7.2pt (9.61786px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"score-label\">Рекорд</span>",
+              "target": [
+                ".score-box:nth-child(2) > .score-label"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "21.4pt (28.5936px)",
+                    "fontWeight": "bold",
+                    "messageKey": "shortTextContent",
+                    "expectedContrastRatio": "3:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element content is too short to determine if it is actual text content"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<strong id=\"finalBest\" class=\"score-num\">0</strong>",
+              "target": [
+                "#finalBest"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.7pt (12.9971px)",
+                    "fontWeight": "bold",
+                    "messageKey": "shortTextContent",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"medal-coin\">5</span>",
+                      "target": [
+                        "div[data-medal=\"bronze\"] > .medal-coin"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element content is too short to determine if it is actual text content"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"medal-coin\">5</span>",
+              "target": [
+                "div[data-medal=\"bronze\"] > .medal-coin"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "5.7pt (7.53833px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"medal-name\">бронза</span>",
+              "target": [
+                "div[data-medal=\"bronze\"] > .medal-name"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.7pt (12.9971px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"medal-coin\">15</span>",
+                      "target": [
+                        "div[data-medal=\"silver\"] > .medal-coin"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"medal-coin\">15</span>",
+              "target": [
+                "div[data-medal=\"silver\"] > .medal-coin"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "5.7pt (7.53833px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"medal-name\">серебро</span>",
+              "target": [
+                "div[data-medal=\"silver\"] > .medal-name"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.7pt (12.9971px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<span class=\"medal-coin\">30</span>",
+                      "target": [
+                        "div[data-medal=\"gold\"] > .medal-coin"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"medal-coin\">30</span>",
+              "target": [
+                "div[data-medal=\"gold\"] > .medal-coin"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "5.7pt (7.53833px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"medal-name\">золото</span>",
+              "target": [
+                "div[data-medal=\"gold\"] > .medal-name"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "5.7pt (7.53833px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<div id=\"coinRewardParts\" class=\"coin-reward-parts\">+5 первый полёт дня</div>",
+              "target": [
+                "#coinRewardParts"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "5.7pt (7.53833px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"over-card\">",
+                      "target": [
+                        ".over-card"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<span class=\"over-ach-label\">Новые достижения</span>",
+              "target": [
+                ".over-ach-label"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "11.5pt (15.3366px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnRetry\" class=\"btn\" type=\"button\">Ещё раз!</button>",
+                      "target": [
+                        "#btnRetry"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnRetry\" class=\"btn\" type=\"button\">Ещё раз!</button>",
+              "target": [
+                "#btnRetry"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "contrastRatio": 0,
+                    "fontSize": "9.3pt (12.3473px)",
+                    "fontWeight": "bold",
+                    "messageKey": "bgGradient",
+                    "expectedContrastRatio": "4.5:1"
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<button id=\"btnMenu\" class=\"btn btn-quiet\" type=\"button\">В меню</button>",
+                      "target": [
+                        "#btnMenu"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element's background color could not be determined due to a background gradient"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<button id=\"btnMenu\" class=\"btn btn-quiet\" type=\"button\">В меню</button>",
+              "target": [
+                "#btnMenu"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32,
+      "inapplicable": 59
+    }
+  },
+  "tiny": [
+    {
+      "t": "кирпичиков",
+      "px": 10.1
+    },
+    {
+      "t": "Облики за рекорд открываются бесплатно, остал",
+      "px": 11
+    },
+    {
+      "t": "Облики",
+      "px": 11
+    },
+    {
+      "t": "1/9",
+      "px": 11
+    },
+    {
+      "t": "Аксессуары",
+      "px": 11
+    },
+    {
+      "t": "0/3",
+      "px": 11
+    },
+    {
+      "t": "Следы",
+      "px": 11
+    },
+    {
+      "t": "0/2",
+      "px": 11
+    },
+    {
+      "t": "Выбран",
+      "px": 11
+    },
+    {
+      "t": "Рекорд 5",
+      "px": 11
+    },
+    {
+      "t": "Нужен рекорд: 5",
+      "px": 11
+    },
+    {
+      "t": "Рекорд 12",
+      "px": 11
+    },
+    {
+      "t": "Нужен рекорд: 12",
+      "px": 11
+    },
+    {
+      "t": "Рекорд 20",
+      "px": 11
+    },
+    {
+      "t": "Нужен рекорд: 20",
+      "px": 11
+    },
+    {
+      "t": "Рекорд 30",
+      "px": 11
+    },
+    {
+      "t": "Нужен рекорд: 30",
+      "px": 11
+    },
+    {
+      "t": "Рекорд 45",
+      "px": 11
+    },
+    {
+      "t": "Нужен рекорд: 45",
+      "px": 11
+    },
+    {
+      "t": "Купить · 45",
+      "px": 11
+    },
+    {
+      "t": "Не хватает 45",
+      "px": 11
+    },
+    {
+      "t": "Купить · 55",
+      "px": 11
+    },
+    {
+      "t": "Не хватает 55",
+      "px": 11
+    },
+    {
+      "t": "Купить · 90",
+      "px": 11
+    },
+    {
+      "t": "Не хватает 90",
+      "px": 11
+    }
+  ]
+}

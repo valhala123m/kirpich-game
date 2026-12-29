@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Кирпич · панель аналитики</title>
+<style>
+  :root {
+    --bg: #15112e;
+    --bg-2: #1d1840;
+    --card: #241e4c;
+    --card-2: #2c2560;
+    --line: rgba(255, 243, 214, 0.12);
+    --cream: #fff3d6;
+    --muted: #b7aed6;
+    --dim: #8a81ad;
+    --gold: #ffd166;
+    --coral: #e07a5f;
+    --sky: #6fb7e8;
+    --lilac: #b59be8;
+    --mint: #7fd1b9;
+    --ok: #6ddfa4;
+    --warn: #ffc857;
+    --bad: #ff7d7d;
+    --radius: 18px;
+    --shadow: 0 14px 34px rgba(7, 5, 22, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html { min-height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--cream);
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(94, 74, 190, 0.42), transparent 62%),
+      radial-gradient(900px 500px at 95% 0%, rgba(224, 122, 95, 0.18), transparent 58%),
+      linear-gradient(180deg, #1a1538 0%, var(--bg) 46%, #100d24 100%);
+    background-attachment: fixed;
+  }
+  .wrap { width: min(1380px, 100%); margin: 0 auto; padding: 28px clamp(14px, 3vw, 36px) 44px; }
+  .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 22px; }
+  .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .logout-btn {
+    padding: 7px 13px; font: inherit; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+    background: rgba(255, 243, 214, 0.06); border: 1px solid var(--line); border-radius: 10px;
+  }
+  .logout-btn:hover { color: var(--cream); background: rgba(255, 243, 214, 0.12); }
+  .eyebrow {
+    display: inline-block; margin: 0 0 10px; padding: 6px 13px 5px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--cream); background: rgba(36, 30, 74, 0.72);
+    border: 1px solid rgba(255, 243, 214, 0.28); border-radius: 99px;
+  }
+  h1 { margin: 0; font-family: "Arial Black", "Segoe UI", Impact, sans-serif; font-size: clamp(30px, 4.2vw, 50px); line-height: 1.02; letter-spacing: 0.005em; color: #ffe4a8; text-shadow: 0 4px 0 rgba(10, 8, 30, 0.45); }
+  .lead { margin: 10px 0 0; max-width: 620px; color: var(--muted); font-size: 15px; }
+  .status {
+    display: flex; align-items: center; gap: 12px; flex: 0 0 auto;
+    padding: 12px 16px; margin-top: 6px; min-width: 240px; max-width: 420px;
+    background: rgba(36, 30, 76, 0.8); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+  }
+  .status .dot { width: 12px; height: 12px; flex: 0 0 12px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 5px rgba(255, 200, 87, 0.16); }
+  .status[data-state="live"] .dot { background: var(--ok); box-shadow: 0 0 0 5px rgba(109, 223, 164, 0.16); animation: pulse 1.8s ease-in-out infinite; }
+  .status[data-state="error"] .dot { background: var(--bad); box-shadow: 0 0 0 5px rgba(255, 125, 125, 0.16); }
+  .status strong { display: block; font-size: 14px; }
+  .status span { display: block; margin-top: 1px; font-size: 12px; color: var(--muted); }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.22); opacity: 0.72; } }
+  @media (prefers-reduced-motion: reduce) { .status .dot { animation: none !important; } }
+
+  .banner { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600; border: 1px solid; }
+  .banner.is-hidden { display: none; }
+  .banner.err { color: #ffd9d9; background: rgba(255, 125, 125, 0.1); border-color: rgba(255, 125, 125, 0.38); }
+  .banner.warn { color: #ffe9bd; background: rgba(255, 200, 87, 0.08); border-color: rgba(255, 200, 87, 0.32); }
+  .callout {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin: 0 0 18px; padding: 15px 18px; border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.14), rgba(111, 183, 232, 0.09));
+    border: 1px dashed rgba(255, 209, 102, 0.45);
+  }
+  .callout.is-hidden { display: none; }
+  .callout .big { font-size: 26px; line-height: 1; }
+  .callout b { display: block; color: #ffe4a8; font-size: 15px; }
+  .callout span { color: var(--muted); font-size: 13px; }
+  .callout code { padding: 2px 7px; border-radius: 6px; background: rgba(10, 8, 26, 0.55); color: #ffe4a8; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi {
+    position: relative; overflow: hidden; padding: 15px 16px 14px;
+    background: linear-gradient(160deg, var(--card-2), var(--card));
+    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .kpi::after { content: ""; position: absolute; right: -22px; top: -22px; width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 209, 102, 0.16), transparent 68%); }
+  .k-label { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .k-value { display: block; margin: 6px 0 4px; font-family: "Arial Black", "Segoe UI", sans-serif; font-size: 30px; line-height: 1.05; color: var(--cream); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi.accent .k-value { color: #ffe08a; }
+  .k-hint { display: block; font-size: 12px; color: var(--dim); }
+
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .card { background: linear-gradient(165deg, rgba(44, 37, 96, 0.94), rgba(33, 27, 72, 0.96)); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 18px 17px; margin-bottom: 16px; }
+  .charts .card { margin-bottom: 0; }
+  h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--cream); letter-spacing: 0.01em; }
+  .card-sub { margin: 4px 0 14px; font-size: 12.5px; color: var(--dim); }
+  .bar-row { margin: 0 0 11px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 13px; }
+  .bar-top span { color: var(--muted); }
+  .bar-top b { color: var(--cream); font-size: 13px; white-space: nowrap; }
+  .bar-top b em { margin-left: 5px; font-style: normal; font-weight: 600; color: var(--dim); font-size: 11.5px; }
+  .bar-track { height: 9px; border-radius: 99px; background: rgba(12, 9, 30, 0.5); overflow: hidden; }
+  .bar-fill { height: 100%; min-width: 0; border-radius: inherit; transition: width 0.45s ease; }
+  .tone-gold { background: linear-gradient(90deg, #ffd166, #f4a940); }
+  .tone-coral { background: linear-gradient(90deg, #f09478, #e07a5f); }
+  .tone-sky { background: linear-gradient(90deg, #8fd0f5, #6fb7e8); }
+  .tone-lilac { background: linear-gradient(90deg, #cbb7f5, #a991e3); }
+  .tone-mint { background: linear-gradient(90deg, #9be3d0, #66c9ae); }
+  .tone-gray { background: linear-gradient(90deg, #9a93bd, #756da0); }
+  .bg-gold { background: linear-gradient(90deg, #ffd166, #f4a940); }
+  .bg-coral { background: linear-gradient(90deg, #f09478, #e07a5f); }
+  .bg-sky { background: linear-gradient(90deg, #8fd0f5, #6fb7e8); }
+  .bg-lilac { background: linear-gradient(90deg, #cbb7f5, #a991e3); }
+  .bg-mint { background: linear-gradient(90deg, #9be3d0, #66c9ae); }
+  .bg-gray { background: linear-gradient(90deg, #9a93bd, #756da0); }
+  .empty { padding: 18px 12px; text-align: center; color: var(--dim); font-size: 13px; border: 1px dashed var(--line); border-radius: 12px; }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; color: #2a2348; text-decoration: none; background: linear-gradient(180deg, #ffd36a, #f4b344); border-radius: 10px; box-shadow: 0 3px 0 rgba(10, 8, 30, 0.45); transition: transform 0.12s ease; }
+  .btn-link:hover { transform: translateY(-1px); }
+  .btn-link.ghost { color: var(--cream); background: rgba(255, 243, 214, 0.08); box-shadow: none; border: 1px solid var(--line); }
+  .table-wrap { overflow-x: auto; margin-top: 12px; border-radius: 12px; border: 1px solid rgba(255, 243, 214, 0.08); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: rgba(12, 9, 30, 0.36); white-space: nowrap; }
+  td { padding: 10px 12px; vertical-align: top; border-top: 1px solid rgba(255, 243, 214, 0.07); color: var(--muted); }
+  tbody tr:hover td { background: rgba(255, 243, 214, 0.03); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 12.5px; color: var(--cream); }
+  .player-cell { white-space: nowrap; }
+  .player-id { display: inline-flex; align-items: center; gap: 7px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; vertical-align: middle; }
+  .badge.online { color: #0c2b1d; background: var(--ok); }
+  .badge.new { color: #33280a; background: var(--gold); }
+  .badge.off { color: var(--muted); background: rgba(255, 243, 214, 0.09); }
+  .cell-main { display: block; color: var(--cream); font-weight: 600; }
+  .cell-sub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--dim); }
+  .score-pill { display: inline-block; min-width: 28px; padding: 2px 8px; text-align: center; border-radius: 8px; font-weight: 800; color: #2a2348; background: linear-gradient(180deg, #ffe39a, #ffd166); }
+  .score-pill.zero { color: var(--muted); background: rgba(255, 243, 214, 0.1); }
+  .cookie-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .cookie-pill.ok { color: #0d2b1e; background: linear-gradient(180deg, #a7f0ce, #7fd9b4); }
+  .cookie-pill.no { color: #ffe0c2; background: rgba(255, 145, 100, 0.16); border: 1px solid rgba(255, 145, 100, 0.3); }
+  .cause { display: inline-block; white-space: nowrap; }
+  .cause::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--dim); vertical-align: 1px; }
+  .cause.coral::before { background: var(--coral); }
+  .cause.gold::before { background: var(--gold); }
+  .cause.sky::before { background: var(--sky); }
+  .cause.mint::before { background: var(--mint); }
+  .cause.gray::before { background: #9a93bd; }
+  details.card { padding-top: 15px; }
+  details.card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; user-select: none; }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::before { content: "▸"; color: var(--gold); font-size: 15px; transition: transform 0.15s ease; }
+  details.card[open] > summary::before { transform: rotate(90deg); }
+  details.card > summary small { color: var(--dim); font-size: 12px; font-weight: 600; }
+  .event-name { font-weight: 700; color: var(--cream); white-space: nowrap; }
+  /* ---------- Иконки устройств, сети и подробная карточка игрока ---------- */
+  .ico { display: inline-block; vertical-align: middle; flex: 0 0 auto; }
+  .icon-chip {
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    width: 34px; height: 34px; border-radius: 11px; color: #fff;
+    background: rgba(255, 243, 214, 0.09); border: 1px solid rgba(255, 243, 214, 0.1);
+  }
+  .icon-chip.small { width: 23px; height: 23px; border-radius: 8px; }
+  .icon-chip.tiny { width: 20px; height: 20px; border-radius: 7px; }
+  .chip-blue { color: #8fd3ff; background: rgba(111, 183, 232, 0.14); border-color: rgba(111, 183, 232, 0.28); }
+  .chip-gold { color: #ffe08a; background: rgba(255, 209, 102, 0.13); border-color: rgba(255, 209, 102, 0.26); }
+  .chip-coral { color: #ffb199; background: rgba(224, 122, 95, 0.15); border-color: rgba(224, 122, 95, 0.3); }
+  .chip-mint { color: #9be8d4; background: rgba(127, 209, 185, 0.13); border-color: rgba(127, 209, 185, 0.26); }
+  .chip-lilac { color: #d4c2ff; background: rgba(181, 155, 232, 0.15); border-color: rgba(181, 155, 232, 0.3); }
+  .chip-pink { color: #ffb7dd; background: rgba(255, 143, 196, 0.13); border-color: rgba(255, 143, 196, 0.25); }
+  .chip-gray { color: #c3bce0; background: rgba(154, 147, 189, 0.13); border-color: rgba(154, 147, 189, 0.24); }
+  .chip-green { color: #9be8b8; background: rgba(109, 223, 164, 0.13); border-color: rgba(109, 223, 164, 0.26); }
+  .device-cell { min-width: 248px; }
+  .device-line { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+  .device-line:last-child { margin-bottom: 0; }
+  .device-line .cell-main { line-height: 1.25; }
+  .device-line .cell-sub { margin-top: 1px; line-height: 1.25; }
+  .device-line.small-line { gap: 8px; }
+  .cell-main small { font-size: 11px; font-weight: 600; color: var(--dim); margin-left: 4px; }
+  .flag-code { display: inline-block; margin-right: 6px; padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; color: #252047; background: #ffd166; vertical-align: 1px; }
+  .net-cell { min-width: 205px; }
+  .net-cell .mono { font-size: 13px; color: #ffe4a8; }
+  .btn-small { padding: 7px 11px; font-size: 12px; white-space: nowrap; }
+  .modal {
+    position: fixed; inset: 0; z-index: 900; display: flex; align-items: flex-start; justify-content: center;
+    padding: 28px 16px; overflow-y: auto; background: rgba(8, 6, 24, 0.78);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .modal-card {
+    position: relative; width: min(980px, 100%); margin: auto; padding: 26px clamp(16px, 3vw, 30px) 26px;
+    background: linear-gradient(165deg, #2c2566, #1d1842); border: 1px solid rgba(255, 243, 214, 0.16);
+    border-radius: 22px; box-shadow: 0 24px 70px rgba(3, 2, 14, 0.65);
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; display: grid; place-items: center;
+    font: inherit; font-size: 24px; line-height: 1; color: var(--cream); background: rgba(255, 243, 214, 0.09);
+    border: 1px solid var(--line); border-radius: 11px; cursor: pointer;
+  }
+  .modal-close:hover { background: rgba(255, 243, 214, 0.16); }
+  .profile-head { display: flex; align-items: center; gap: 15px; padding-right: 40px; margin-bottom: 18px; }
+  .profile-avatar { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; flex: 0 0 auto; background: linear-gradient(160deg, #ffd36a, #f0a23b); color: #2a2348; box-shadow: 0 5px 0 rgba(10, 8, 30, 0.45); }
+  .profile-head h2 { font-family: "Arial Black", "Segoe UI", sans-serif; font-size: 22px; color: #ffe4a8; margin: 0 0 3px; }
+  .profile-head .cell-sub { font-size: 12.5px; color: var(--muted); }
+  .profile-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; }
+  .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .profile-section { padding: 15px 16px 13px; background: rgba(12, 9, 30, 0.3); border: 1px solid rgba(255, 243, 214, 0.08); border-radius: 15px; }
+  .profile-section h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+  .kv { display: grid; grid-template-columns: minmax(105px, 38%) 1fr; gap: 5px 12px; margin: 0; font-size: 12.5px; }
+  .kv dt { color: var(--dim); }
+  .kv dd { margin: 0; color: var(--cream); overflow-wrap: anywhere; }
+  .kv dd .mono { color: #ffe4a8; font-size: 12.5px; white-space: normal; }
+  .kv dd a { color: #9fd8ff; }
+  .profile-raw { margin-top: 13px; padding: 11px 14px; border-radius: 12px; background: rgba(12, 9, 30, 0.32); border: 1px solid rgba(255, 243, 214, 0.08); }
+  .profile-raw summary { cursor: pointer; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+  .profile-raw pre { margin: 10px 0 0; max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #cfc8e8; font: 11.5px/1.5 Consolas, "Cascadia Mono", monospace; }
+  .footer { margin-top: 20px; text-align: center; color: var(--dim); font-size: 12px; }
+  .footer code { color: var(--muted); }
+  .is-hidden { display: none !important; }
+  /* ---------- Экран входа (для сайта с паролем) ---------- */
+  .login-gate {
+    position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: radial-gradient(900px 520px at 20% 0%, rgba(94, 74, 190, 0.5), transparent 60%), rgba(14, 11, 33, 0.94);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .login-card {
+    width: min(420px, 100%); padding: 30px 28px 26px; text-align: center;
+    background: linear-gradient(165deg, #2f2868, #221c4d); border: 1px solid rgba(255, 243, 214, 0.16);
+    border-radius: 22px; box-shadow: 0 24px 60px rgba(4, 3, 16, 0.55);
+  }
+  .login-logo { width: 68px; height: 68px; margin: 0 auto 14px; display: grid; place-items: center; font-size: 34px; border-radius: 20px; background: linear-gradient(160deg, #ffd36a, #f0a23b); box-shadow: 0 6px 0 rgba(10, 8, 30, 0.5); }
+  .login-card h2 { font-family: "Arial Black", "Segoe UI", sans-serif; font-size: 24px; color: #ffe4a8; }
+  .login-card p { margin: 10px 0 18px; color: var(--muted); font-size: 13.5px; }
+  .login-card input {
+    width: 100%; padding: 13px 15px; font: inherit; font-size: 15px; color: var(--cream);
+    background: rgba(12, 9, 30, 0.55); border: 1px solid rgba(255, 243, 214, 0.22); border-radius: 12px; outline: none;
+  }
+  .login-card input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16); }
+  .login-remember { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+  .login-remember input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--gold); cursor: pointer; }
+  .login-btn {
+    width: 100%; margin-top: 10px; padding: 13px 18px; font: inherit; font-size: 15px; font-weight: 800; color: #2a2348;
+    background: linear-gradient(180deg, #ffd36a, #f4b344); border: 0; border-radius: 12px; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(10, 8, 30, 0.5); transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .login-btn:hover { transform: translateY(-1px); }
+  .login-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+  .login-error { margin: 12px 0 0 !important; color: #ffb3b3 !important; font-size: 12.5px !important; font-weight: 600; }
+  @media (max-width: 640px) {
+    .wrap { padding-top: 18px; }
+    .status { width: 100%; max-width: none; }
+    .hero-side { width: 100%; align-items: stretch; }
+    .logout-btn { align-self: flex-end; }
+    .k-value { font-size: 26px; }
+    .card { padding: 15px 14px; }
+  }
+  @media (max-width: 720px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="login-gate is-hidden" id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-logo" aria-hidden="true">🧱</div>
+    <h2 id="loginTitle">Панель аналитики</h2>
+    <p>Это личная панель автора игры. Введите пароль администратора, чтобы увидеть, кто запускал приложение, их IP и устройства.</p>
+    <input id="loginKey" name="password" type="password" autocomplete="current-password" placeholder="Пароль администратора" aria-label="Пароль администратора" required>
+    <label class="login-remember"><input type="checkbox" id="loginRemember" checked> Запомнить меня на 30 дней</label>
+    <button type="submit" class="login-btn" id="loginBtn">Войти</button>
+    <p class="login-error is-hidden" id="loginError" role="alert"></p>
+  </form>
+</div>
+<div class="modal is-hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" type="button" aria-label="Закрыть подробности">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Кирпич, который научился летать</p>
+      <h1>Панель аналитики</h1>
+      <p class="lead">Сюда прилетают события с других компьютеров: кто запустил игру, на каком устройстве играет, сколько набирает очков и где чаще всего падает.</p>
+    </div>
+    <div class="hero-side">
+      <div class="status" id="status" data-state="wait" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <div><strong id="statusTitle">Подключение…</strong><span id="statusSub">загружаем статистику</span></div>
+      </div>
+      <button type="button" class="logout-btn is-hidden" id="logoutBtn">Выйти из панели</button>
+    </div>
+  </header>
+
+  <div class="banner err is-hidden" id="errorBanner"></div>
+  <div class="banner warn is-hidden" id="warnBanner"></div>
+
+  <div class="callout is-hidden" id="emptyCallout">
+    <span class="big" aria-hidden="true">✈</span>
+    <div>
+      <b>Пока событий нет</b>
+      <span>Запустите <code>Кирпич.exe</code> (или <code>index.html</code>) на другом компьютере с интернетом — события появятся здесь через несколько секунд. Если проверяете на этом же компьютере, просто сыграйте пару попыток.</span>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="Ключевые показатели"></section>
+
+  <section class="charts" aria-label="Графики">
+    <article class="card"><h2>Распределение результатов</h2><p class="card-sub">Сколько попыток закончилось с каждым счётом</p><div id="scoreChart"></div></article>
+    <article class="card"><h2>Причины падений</h2><p class="card-sub">Во что чаще всего врезается кирпич</p><div id="causeChart"></div></article>
+    <article class="card"><h2>Часовые пояса игроков</h2><p class="card-sub">По настройкам устройства — примерное представление, откуда игроки</p><div id="tzChart"></div></article>
+    <article class="card"><h2>Активность за 7 дней</h2><p class="card-sub">События по дням (местное время вашего компьютера)</p><div id="daysChart"></div></article>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Игроки</h2><p class="card-sub" id="playersSub">Одно устройство = один анонимный идентификатор</p></div>
+      <div class="actions">
+        <a class="btn-link" id="exportCsv" href="/api/export.csv" download>Скачать CSV для Excel</a>
+        <a class="btn-link ghost" id="exportJson" href="/api/export.json" download>JSON</a>
+      </div>
+    </div>
+    <div id="playersWrap"></div>
+  </section>
+
+  <section class="card">
+    <h2>Последние попытки</h2>
+    <p class="card-sub" id="attemptsSub">Каждая завершённая игра: счёт, звание, причина падения и длительность полёта</p>
+    <div id="attemptsWrap"></div>
+  </section>
+
+  <details class="card" id="eventsDetails">
+    <summary><h2>Журнал событий</h2><small id="eventsCount"></small></summary>
+    <div id="eventsWrap" style="margin-top:12px"></div>
+  </details>
+
+  <p class="footer" id="footer">Данные хранятся только на этом компьютере в <code>analytics/data/events.jsonl</code>. Обновление каждые 2,5 секунды.</p>
+</div>
+
+<script src="/icons.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const REFRESH_MS = 2500;
+  const ONLINE_MS = 5 * 60 * 1000;
+  const MAX_ATTEMPTS = 60;
+  const MAX_EVENTS = 80;
+
+  const numberFmt = new Intl.NumberFormat('ru-RU');
+  const dateTimeFmt = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const timeFmt = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function pct(part, total) { return total > 0 ? (part / total * 100) : 0; }
+  function fmtInt(n) { return numberFmt.format(Math.round(Number(n) || 0)); }
+  function fmtDec(n, digits = 1) {
+    return (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: digits });
+  }
+  function fmtDuration(ms) {
+    if (!Number.isFinite(ms) || ms < 0) return '—';
+    const s = ms / 1000;
+    if (s < 60) return fmtDec(s, 1) + ' с';
+    const m = Math.floor(s / 60);
+    return m + ' мин ' + Math.round(s - m * 60) + ' с';
+  }
+  function fmtLocal(ts) { return dateTimeFmt.format(new Date(ts)); }
+  function ago(ts) {
+    const s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 45) return 'только что';
+    if (s < 90) return 'меньше минуты назад';
+    const m = Math.round(s / 60);
+    if (m < 60) return m + ' мин назад';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' ч назад';
+    const d = Math.floor(h / 24);
+    return d + ' дн назад';
+  }
+  function dayKey(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function shortNumber(n) {
+    if (!Number.isFinite(n)) return '';
+    if (n >= 1000000) return fmtDec(n / 1000000, 1) + ' млн';
+    if (n >= 10000) return fmtInt(n);
+    return fmtInt(n);
+  }
+  function rankFor(score) {
+    if (score >= 35) return 'Кирпич, который научился летать';
+    if (score >= 25) return 'Кирпич-легенда';
+    if (score >= 16) return 'Воздушный кирпич';
+    if (score >= 10) return 'Кирпич-ас';
+    if (score >= 6) return 'Летучий кирпич';
+    if (score >= 3) return 'Кирпич-стажёр';
+    return 'Кирпич-новичок';
+  }
+
+  const CAUSES = {
+    ground: { label: 'Упал на землю', tone: 'coral' },
+    building: { label: 'Дом', tone: 'gold' },
+    pigeon: { label: 'Голубь', tone: 'sky' },
+    laundry: { label: 'Бельё', tone: 'mint' },
+    debug: { label: 'Отладка', tone: 'gray' }
+  };
+  function causeInfo(cause) {
+    return CAUSES[cause] || { label: cause ? String(cause) : 'Неизвестно', tone: 'gray' };
+  }
+  const EVENT_NAMES = {
+    app_open: 'Запуск игры',
+    game_start: 'Начало попытки',
+    game_over: 'Конец попытки',
+    pause: 'Пауза',
+    resume: 'Продолжение',
+    mute: 'Переключатель звука',
+    session_end: 'Конец сеанса',
+    analytics_enabled: 'Аналитика включена'
+  };
+  function eventLabel(name) { return EVENT_NAMES[name] || name; }
+
+  /* ---------- Иконки и «человеческие» названия железа ---------- */
+  const ICONS = window.KIRPICH_ICONS || { brand: {}, line: {} };
+  function brandIcon(name, size) {
+    const d = ICONS.brand[name] && ICONS.brand[name].d;
+    if (!d) return lineIcon('gpu', size);
+    const s = size || 18;
+    return '<svg class="ico" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg>';
+  }
+  function lineIcon(name, size) {
+    const inner = ICONS.line[name];
+    if (!inner) return '';
+    const s = size || 18;
+    return '<svg class="ico" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+  function chip(iconHtml, tone, extra) { return '<span class="icon-chip ' + (extra || '') + ' ' + (tone || 'chip-gray') + '">' + iconHtml + '</span>'; }
+  function flagImg(code) {
+    if (!/^[A-Za-z]{2}$/.test(code || '')) return '';
+    return '<span class="flag-code">' + esc(code.toUpperCase()) + '</span>';
+  }
+  function osInfo(pr) {
+    const ua = pr.userAgent || '';
+    const hints = pr.clientHints || {};
+    let name = pr.os || 'ОС не определена', icon = 'globe', tone = 'chip-gray', ver = '';
+    if (/Windows/.test(name)) {
+      icon = 'windows'; tone = 'chip-blue';
+      const pv = String(hints.platformVersion || '');
+      const major = parseInt(pv, 10);
+      if (major >= 13) name = 'Windows 11';
+      else if (major > 0) name = 'Windows 10';
+      else name = pr.os || 'Windows';
+      ver = pv ? 'сборка платформы ' + pv : '';
+    } else if (/Android/.test(name)) {
+      icon = 'android'; tone = 'chip-green';
+      const m = ua.match(/Android\s+([\d.]+)/); ver = m ? 'Android ' + m[1] : '';
+    } else if (/iOS/.test(name)) {
+      icon = 'apple'; tone = 'chip-gray';
+      const m = ua.match(/OS (\d+[_\d]*) like Mac/); ver = m ? 'iOS ' + m[1].replace(/_/g, '.') : '';
+    } else if (/macOS/.test(name)) {
+      icon = 'apple'; tone = 'chip-gray';
+      const m = ua.match(/Mac OS X ([\d_]+)/); ver = m ? 'macOS ' + m[1].replace(/_/g, '.') : '';
+    } else if (/Ubuntu/.test(ua)) { icon = 'ubuntu'; tone = 'chip-coral'; name = 'Ubuntu Linux'; }
+    else if (/Linux/.test(name)) { icon = 'linux'; tone = 'chip-gold'; }
+    else if (/ChromeOS/.test(ua)) { icon = 'chrome'; tone = 'chip-gold'; name = 'ChromeOS'; }
+    return { name, icon, tone, ver };
+  }
+  function browserInfo(pr) {
+    const s = (pr.browser || '') + ' ' + (pr.shell || '');
+    let icon = 'globe', tone = 'chip-gray';
+    if (/WebView2|Edge/.test(s)) { icon = 'edge'; tone = 'chip-blue'; }
+    else if (/Chrome/.test(s)) { icon = 'chrome'; tone = 'chip-gold'; }
+    else if (/Firefox/.test(s)) { icon = 'firefox'; tone = 'chip-coral'; }
+    else if (/Opera/.test(s)) { icon = 'opera'; tone = 'chip-coral'; }
+    else if (/Safari/.test(s)) { icon = 'apple'; tone = 'chip-gray'; }
+    return { label: pr.browser || 'Браузер не определён', icon, tone };
+  }
+  function gpuInfo(pr) {
+    const g = pr.gpu || {}, wg = pr.webgpu || {};
+    const raw = String(g.renderer || '');
+    const web = [wg.vendor, wg.architecture].filter(Boolean).join(' ');
+    let text = '';
+    if (raw) {
+      // Пример: "ANGLE (Intel, Intel(R) HD Graphics 520 (0x00001916) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      const inner = raw.replace(/^ANGLE\s*\(/i, '').replace(/\)\s*$/, '');
+      const comma = inner.indexOf(',');
+      const vendor = comma >= 0 ? inner.slice(0, comma).trim() : '';
+      let device = comma >= 0 ? inner.slice(comma + 1).trim() : inner.trim();
+      const cut = device.search(/\s+(?:\(0x[0-9a-f]+\)\s*)?(?:Direct3D|OpenGL|Vulkan|Metal|D3D\d+)/i);
+      if (cut > 0) device = device.slice(0, cut).trim();
+      device = device.replace(/\s*\(0x[0-9a-f]+\)\s*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+      text = (device || inner.split(',')[0].trim()) + (vendor ? ' · ' + vendor : '');
+      if (web && web.split(' ')[0] && !new RegExp(web.split(' ')[0], 'i').test(text)) text += ' · WebGPU ' + web;
+    } else if (web) text = 'WebGPU ' + web;
+    else if (wg.description) text = wg.description;
+    const probe = (raw + ' ' + (g.vendor || '') + ' ' + (wg.vendor || '')).toLowerCase();
+    let brand = null, tone = 'chip-lilac', icon = 'gpu';
+    if (/nvidia/.test(probe)) { brand = 'nvidia'; tone = 'chip-green'; }
+    else if (/amd|advanced micro devices|radeon|\bati\b/.test(probe)) { brand = 'amd'; tone = 'chip-coral'; }
+    else if (/intel/.test(probe)) { brand = 'intel'; tone = 'chip-blue'; }
+    else if (/apple/.test(probe)) { brand = 'apple'; tone = 'chip-gray'; }
+    if (!text) text = 'Видеокарта не определена';
+    return { text, brand, tone, icon };
+  }
+  function deviceKindOf(pr) {
+    if (pr.deviceKind) return pr.deviceKind;
+    if (pr.mobile || pr.touch) return 'Мобильное устройство';
+    if (pr.battery) return 'Ноутбук';
+    return 'Компьютер';
+  }
+  function deviceIconFor(kind) {
+    if (/Ноутбук/i.test(kind)) return 'laptop';
+    if (/Смартфон|Телефон/i.test(kind)) return 'smartphone';
+    if (/Планшет/i.test(kind)) return 'tablet';
+    return 'monitor';
+  }
+  function gpuIconHtml(gpu) { return gpu.brand ? brandIcon(gpu.brand, 17) : lineIcon('gpu', 17); }
+  function fmtUtcOffset(min) {
+    if (min === null || min === undefined || !Number.isFinite(Number(min))) return '';
+    const east = -Number(min);
+    const sign = east >= 0 ? '+' : '-';
+    const abs = Math.abs(east);
+    return 'UTC' + sign + String(Math.floor(abs / 60)).padStart(2, '0') + ':' + String(abs % 60).padStart(2, '0');
+  }
+
+  function emptyBox(text) { return '<div class="empty">' + esc(text) + '</div>'; }
+
+  function barList(items, total, emptyText) {
+    if (!items.length || total <= 0) return emptyBox(emptyText || 'Пока нет данных');
+    return items.map((it) => {
+      const share = pct(it.count, total);
+      return '<div class="bar-row">' +
+        '<div class="bar-top"><span>' + esc(it.label) + '</span><b>' + esc(it.value !== undefined ? it.value : it.count) + '<em>' + fmtDec(share, share < 10 ? 1 : 0) + '%</em></b></div>' +
+        '<div class="bar-track"><div class="bar-fill tone-' + esc(it.tone || 'gold') + '" style="width:' + Math.max(it.count > 0 ? 2 : 0, Math.min(100, share)).toFixed(1) + '%"></div></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- Разбор событий ---------- */
+  function analyze(events, now) {
+    const players = new Map();
+    const scores = [];
+    const attempts = [];
+    const byDay = new Map();
+    const tzCount = new Map();
+    let launches = 0, finishes = 0;
+
+    const list = events.slice().sort((a, b) => a.ts - b.ts);
+    for (const ev of list) {
+      const props = (ev.props && typeof ev.props === 'object') ? ev.props : {};
+      const id = ev.install || 'unknown';
+      let p = players.get(id);
+      if (!p) {
+        p = { id, firstTs: ev.ts, lastTs: ev.ts, launches: 0, started: 0, finished: 0, scores: [], best: null, profile: null, net: null, sessions: new Set(), events: 0, lastEvent: ev.name };
+        players.set(id, p);
+      }
+      p.events++;
+      p.firstTs = Math.min(p.firstTs, ev.ts);
+      p.lastTs = Math.max(p.lastTs, ev.ts);
+      p.lastEvent = ev.name;
+      if (ev.session) p.sessions.add(ev.session);
+
+      const dk = dayKey(ev.ts);
+      if (!byDay.has(dk)) byDay.set(dk, { events: 0, players: new Set() });
+      byDay.get(dk).events++;
+      byDay.get(dk).players.add(id);
+
+      if (ev.name === 'app_open') {
+        launches++;
+        p.launches++;
+        p.profile = props;
+        if (ev.net) p.net = ev.net;
+        if (props.net && props.net.ip) {
+          // Игра сама сообщает публичный IP и примерную географию (через ipwho.is) —
+          // это полезнее, чем локальный адрес, который видит сервер в своей сети.
+          p.net = Object.assign({}, ev.net || {}, props.net);
+        }
+        const fs = Date.parse(props.firstSeenAt);
+        if (Number.isFinite(fs)) p.firstTs = Math.min(p.firstTs, fs);
+      } else if (ev.name === 'game_start') {
+        p.started++;
+      } else if (ev.name === 'game_over') {
+        finishes++;
+        const score = Number(props.score);
+        if (Number.isFinite(score) && score >= 0) {
+          const clean = Math.round(score);
+          p.finished++;
+          p.scores.push(clean);
+          p.best = p.best === null ? clean : Math.max(p.best, clean);
+          scores.push(clean);
+          attempts.push({
+            ts: ev.ts, install: id, score: clean,
+            rank: typeof props.rank === 'string' && props.rank ? props.rank : rankFor(clean),
+            cause: props.cause || 'unknown',
+            flaps: Number.isFinite(Number(props.flaps)) ? Number(props.flaps) : null,
+            durationMs: Number.isFinite(Number(props.durationMs)) ? Number(props.durationMs) : null,
+            attempt: Number.isFinite(Number(props.attempt)) ? Number(props.attempt) : null,
+            newRecord: props.newRecord === true
+          });
+        }
+      } else if (ev.name === 'session_end') {
+        const b = Number(props.best);
+        if (Number.isFinite(b) && b >= 0) p.best = p.best === null ? b : Math.max(p.best, b);
+      }
+    }
+
+    const playerList = Array.from(players.values()).map((p) => {
+      const sum = p.scores.reduce((a, b) => a + b, 0);
+      return Object.assign(p, {
+        avg: p.scores.length ? sum / p.scores.length : null,
+        active: (now - p.lastTs) <= ONLINE_MS && p.lastTs <= now + 5 * 60 * 1000
+      });
+    }).sort((a, b) => b.lastTs - a.lastTs);
+
+    // Часовые пояса считаем по уникальным игрокам (последний профиль), а не по числу запусков.
+    for (const p of playerList) {
+      const tz = p.profile && p.profile.timezone ? String(p.profile.timezone).slice(0, 60) : '';
+      if (tz) tzCount.set(tz, (tzCount.get(tz) || 0) + 1);
+    }
+
+    const activeCount = playerList.filter((p) => p.active).length;
+    const new24 = playerList.filter((p) => p.firstTs >= now - 24 * 3600 * 1000).length;
+    const avgScore = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+    const bestScore = scores.length ? Math.max.apply(null, scores) : 0;
+    const durations = attempts.map((a) => a.durationMs).filter((d) => d !== null && d >= 0);
+    const avgDuration = durations.length ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
+
+    return { players: playerList, scores, attempts, byDay, tzCount, launches, finishes, activeCount, new24, avgScore, bestScore, avgDuration, durationsCount: durations.length };
+  }
+
+  /* ---------- Отрисовка ---------- */
+  function renderKpis(a) {
+    const items = [
+      { label: 'Игроков всего', value: fmtInt(a.players.length), hint: 'уникальных устройств', accent: true },
+      { label: 'Активны сейчас', value: fmtInt(a.activeCount), hint: 'за последние 5 минут' },
+      { label: 'Запусков игры', value: fmtInt(a.launches), hint: 'событий app_open' },
+      { label: 'Попыток', value: fmtInt(a.finishes), hint: 'завершённых полётов' },
+      { label: 'Средний счёт', value: fmtDec(a.avgScore, 1), hint: 'по ' + fmtInt(a.scores.length) + ' попыт.' },
+      { label: 'Лучший счёт', value: fmtInt(a.bestScore), hint: a.scores.length ? rankFor(a.bestScore) : 'пока нет результатов', accent: true },
+      { label: 'Средний полёт', value: a.durationsCount ? fmtDec(a.avgDuration / 1000, 1) + ' с' : '—', hint: 'до столкновения' },
+      { label: 'Новых за 24 часа', value: fmtInt(a.new24), hint: 'впервые запустили игру' }
+    ];
+    $('kpis').innerHTML = items.map((k) =>
+      '<div class="kpi' + (k.accent ? ' accent' : '') + '"><span class="k-label">' + esc(k.label) + '</span><strong class="k-value">' + esc(k.value) + '</strong><span class="k-hint">' + esc(k.hint) + '</span></div>'
+    ).join('');
+  }
+
+  function renderCharts(a, now) {
+    // Результаты по корзинам.
+    const buckets = [
+      { min: 0, max: 0, label: '0 очков' },
+      { min: 1, max: 2, label: '1–2' },
+      { min: 3, max: 5, label: '3–5' },
+      { min: 6, max: 9, label: '6–9' },
+      { min: 10, max: 15, label: '10–15' },
+      { min: 16, max: 24, label: '16–24' },
+      { min: 25, max: 34, label: '25–34' },
+      { min: 35, max: Infinity, label: '35+' }
+    ];
+    const scoreItems = buckets.map((b) => ({
+      label: b.label, tone: 'gold',
+      count: a.scores.filter((s) => s >= b.min && s <= b.max).length
+    }));
+    $('scoreChart').innerHTML = barList(scoreItems, a.scores.length, 'Пока нет завершённых попыток');
+
+    // Причины.
+    const causeCount = new Map();
+    for (const at of a.attempts) causeCount.set(at.cause, (causeCount.get(at.cause) || 0) + 1);
+    const causeItems = Array.from(causeCount.entries())
+      .map(([cause, count]) => { const info = causeInfo(cause); return { label: info.label, tone: info.tone, count }; })
+      .sort((x, y) => y.count - x.count);
+    // Основные причины показываем в фиксированном порядке, неизвестные — в конце.
+    const order = ['ground', 'building', 'pigeon', 'laundry', 'debug'];
+    causeItems.sort((x, y) => {
+      const ix = order.indexOf(Object.keys(CAUSES).find((k) => CAUSES[k].label === x.label));
+      const iy = order.indexOf(Object.keys(CAUSES).find((k) => CAUSES[k].label === y.label));
+      return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);
+    });
+    $('causeChart').innerHTML = barList(causeItems, a.attempts.length, 'Пока никто не падал');
+
+    // Часовые пояса.
+    const tzItems = Array.from(a.tzCount.entries()).map(([label, count]) => ({ label, count, tone: 'sky' })).sort((x, y) => y.count - x.count);
+    $('tzChart').innerHTML = barList(tzItems, a.players.length, 'Появятся после первого запуска игры');
+
+    // 7 дней.
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - i);
+      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      days.push({ key, label: String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') });
+    }
+    const dayItems = days.map((d) => {
+      const info = a.byDay.get(d.key);
+      return { label: d.label, count: info ? info.events : 0, value: String(info ? info.events : 0) + (info ? ' · ' + info.players.size + ' игр.' : ''), tone: 'lilac' };
+    });
+    const weekTotal = dayItems.reduce((sum, d) => sum + d.count, 0);
+    $('daysChart').innerHTML = barList(dayItems, weekTotal, 'За последние 7 дней событий нет');
+  }
+
+  let lastPlayers = [];
+  function renderPlayers(a) {
+    lastPlayers = a.players;
+    $('playersSub').textContent = 'Устройств: ' + fmtInt(a.players.length) + ' · одно устройство = один анонимный идентификатор · нажмите «Подробнее», чтобы увидеть всю карточку';
+    if (!a.players.length) { $('playersWrap').innerHTML = emptyBox('Пока ни один игрок не запускал игру'); return; }
+    const rows = a.players.map((p) => {
+      const pr = p.profile || {};
+      const os = osInfo(pr), br = browserInfo(pr), gpu = gpuInfo(pr);
+      const kind = deviceKindOf(pr);
+      const net = p.net || {};
+      const idShort = String(p.id).replace(/^p-/, '').slice(0, 8);
+      const badge = p.active ? '<span class="badge online">онлайн</span>' : ((Date.now() - p.firstTs) < 24 * 3600 * 1000 ? '<span class="badge new">новый</span>' : '<span class="badge off">офлайн</span>');
+      const geo = [net.city, net.region, net.country].filter(Boolean).join(', ');
+      const provider = [net.isp || net.org, net.asn ? 'AS' + net.asn : ''].filter(Boolean).join(' · ');
+      const cookieCell = pr.cookies
+        ? '<span class="cookie-pill ' + (pr.cookies.firstPartyWritten ? 'ok' : 'no') + '">' + lineIcon('shieldCheck', 13) + ' ' + (pr.cookies.firstPartyWritten ? 'наша cookie есть' : 'cookie не записалась') + '</span>' +
+          '<span class="cell-sub">' + esc((pr.cookies.names || []).length) + ' свои · ' + esc(pr.cookies.maxAgeDays || 0) + ' дн.' + (pr.cookies.secure ? ' · Secure' : '') + '</span>'
+        : '<span class="cookie-pill no">' + lineIcon('shieldCheck', 13) + ' нет данных</span><span class="cell-sub">у игрока старый exe</span>';
+      const netHtml = net.ip
+        ? '<span class="cell-main"><span class="mono">' + esc(net.ip) + '</span>' + (net.ipType ? ' <small>' + esc(net.ipType) + '</small>' : '') + '</span>' +
+          '<span class="cell-sub">' + flagImg(net.countryCode) + esc(geo || 'геолокация не определена') + '</span>' +
+          (provider ? '<span class="cell-sub">' + esc(provider) + '</span>' : '')
+        : '<span class="cell-sub">нет данных о сети</span>';
+      const deviceHtml = (pr.os || pr.browser)
+        ? '<div class="device-line">' + chip(brandIcon(os.icon, 20), os.tone) + '<div><span class="cell-main">' + esc(os.name) + (pr.arch ? ' <small>' + esc(pr.arch) + '</small>' : '') + '</span>' +
+            '<span class="cell-sub">' + lineIcon(deviceIconFor(kind), 12) + ' ' + esc(kind) + [pr.cores ? pr.cores + ' ядер' : '', pr.memoryGb ? pr.memoryGb + ' ГБ ОЗУ' : ''].filter(Boolean).map((v) => ' · ' + esc(v)).join('') + (os.ver ? ' · ' + esc(os.ver) : '') + '</span></div></div>' +
+          '<div class="device-line">' + chip(brandIcon(br.icon, 17), br.tone, 'small') + '<div><span class="cell-main">' + esc(br.label) + '</span>' + (pr.shell ? '<span class="cell-sub">оболочка: ' + esc(pr.shell) + '</span>' : '') + '</div></div>' +
+          '<div class="device-line">' + chip(gpuIconHtml(gpu), gpu.tone, 'small') + '<div><span class="cell-sub">' + esc(gpu.text) + '</span></div></div>'
+        : '<span class="cell-sub">профиль не передан</span>';
+      const screen = pr.screen
+        ? '<span class="cell-main">' + esc(pr.screen) + (pr.pixelRatio && pr.pixelRatio !== 1 ? ' · ×' + esc(pr.pixelRatio) : '') + '</span>' +
+          '<span class="cell-sub">' + esc([pr.window ? 'окно ' + pr.window : '', pr.colorDepth ? pr.colorDepth + ' бит' : '', pr.orientation === 'landscape-primary' ? 'альбомная' : (pr.orientation === 'portrait-primary' ? 'портретная' : '')].filter(Boolean).join(' · ')) + '</span>'
+        : '—';
+      const activity = '<span class="cell-main" title="' + esc(fmtLocal(p.lastTs)) + '">' + esc(ago(p.lastTs)) + '</span>' +
+        '<span class="cell-sub">заходов: ' + fmtInt(p.launches) + ' · попыток: ' + fmtInt(p.started) + '</span>' +
+        '<span class="cell-sub">лучший: ' + (p.best === null ? '—' : fmtInt(p.best)) + ' · средний: ' + (p.avg === null ? '—' : fmtDec(p.avg, 1)) + '</span>';
+      return '<tr>' +
+        '<td class="player-cell"><span class="player-id"><span class="mono" title="' + esc(p.id) + '">#' + esc(idShort) + '</span>' + badge + '</span><span class="cell-sub">первый запуск ' + esc(fmtLocal(p.firstTs)) + '</span><span class="cell-sub">' + esc(p.language || pr.language || '') + (pr.timezone ? ' · ' + esc(pr.timezone) : '') + '</span></td>' +
+        '<td class="device-cell">' + deviceHtml + '</td>' +
+        '<td class="net-cell">' + netHtml + '</td>' +
+        '<td>' + screen + '</td>' +
+        '<td class="cookie-cell">' + cookieCell + '</td>' +
+        '<td>' + activity + '</td>' +
+        '<td><button type="button" class="btn-link ghost btn-small" data-player="' + esc(p.id) + '">Подробнее</button></td>' +
+      '</tr>';
+    }).join('');
+    $('playersWrap').innerHTML = '<div class="table-wrap"><table><thead><tr>' +
+      '<th>Игрок</th><th>Компьютер и видеокарта</th><th>Сеть и местоположение</th><th>Экран</th><th>Cookie игры</th><th>Активность</th><th></th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  /* ---------- Подробная карточка игрока ---------- */
+  function kvText(label, value) {
+    if (value === undefined || value === null || value === '' || value === false) return '';
+    return '<dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd>';
+  }
+  function kvHtml(label, html) {
+    if (!html) return '';
+    return '<dt>' + esc(label) + '</dt><dd>' + html + '</dd>';
+  }
+  function profileSection(icon, title, rows) {
+    if (!rows) return '';
+    return '<section class="profile-section"><h3>' + lineIcon(icon, 15) + esc(title) + '</h3><dl class="kv">' + rows + '</dl></section>';
+  }
+  function openPlayerModal(id) {
+    const p = lastPlayers.find((x) => x.id === id);
+    if (!p) return;
+    const pr = p.profile || {}, hints = pr.clientHints || {}, net = p.net || {}, gpu = pr.gpu || {}, wg = pr.webgpu || {}, bat = pr.battery || null, conn = pr.connection || {};
+    const os = osInfo(pr), br = browserInfo(pr), gpuD = gpuInfo(pr), kind = deviceKindOf(pr);
+    const idShort = String(p.id).replace(/^p-/, '').slice(0, 8);
+    const badge = p.active ? '<span class="badge online">онлайн</span>' : '<span class="badge off">офлайн</span>';
+    const geo = [net.city, net.region, net.country].filter(Boolean).join(', ');
+    let coords = '';
+    if (Number.isFinite(Number(net.latitude)) && Number.isFinite(Number(net.longitude)) && net.latitude !== null && net.longitude !== null) {
+      const la = Number(net.latitude).toFixed(4), lo = Number(net.longitude).toFixed(4);
+      coords = '<a href="https://www.openstreetmap.org/?mlat=' + la + '&mlon=' + lo + '#map=11/' + la + '/' + lo + '" target="_blank" rel="noopener noreferrer">' + la + ', ' + lo + ' ↗ открыть на карте</a>';
+    }
+    const netRows = [
+      kvText('IP-адрес', net.ip ? net.ip + (net.ipType ? ' (' + net.ipType + ')' : '') : ''),
+      kvText('Страна', net.country ? net.country + (net.countryCode ? ' · ' + net.countryCode : '') : ''),
+      kvText('Регион', [net.region, net.regionCode ? 'код ' + net.regionCode : ''].filter(Boolean).join(' · ')),
+      kvText('Город', net.city),
+      kvText('Почтовый индекс', net.postal),
+      kvHtml('Координаты', coords),
+      kvText('Провайдер (ISP)', net.isp),
+      kvText('Организация', net.org && net.org !== net.isp ? net.org : ''),
+      kvText('ASN', net.asn ? 'AS' + net.asn : ''),
+      kvText('Домен провайдера', net.domain),
+      kvText('Тип сети', net.netType),
+      kvText('Континент', [net.continent, net.continentCode ? '(' + net.continentCode + ')' : ''].filter(Boolean).join(' ')),
+      kvText('Столица страны', net.capital),
+      kvText('Телефонный код', net.callingCode ? '+' + net.callingCode : ''),
+      kvText('Качество соединения', conn.effectiveType ? conn.effectiveType + (conn.downlinkMbps !== null && conn.downlinkMbps !== undefined ? ' · ~' + conn.downlinkMbps + ' Мбит/с' : '') + (conn.rttMs !== null && conn.rttMs !== undefined ? ' · задержка ' + conn.rttMs + ' мс' : '') + (conn.saveData ? ' · экономия трафика' : '') : '')
+    ].join('');
+    const sysRows = [
+      kvText('Операционная система', os.name + (os.ver ? ' · ' + os.ver : '')),
+      kvText('Определение по UA', pr.os),
+      kvText('Платформа', [pr.platform, hints.platform].filter((v, i, a) => v && a.indexOf(v) === i).join(' · ')),
+      kvText('Версия платформы (UA-CH)', hints.platformVersion),
+      kvText('Архитектура', [pr.arch, hints.architecture, hints.bitness ? hints.bitness + '-бит' : ''].filter((v, i, a) => v && a.indexOf(v) === i).join(' · ')),
+      kvText('Тип устройства', kind),
+      kvText('Модель', hints.model),
+      kvText('Форм-фактор', (hints.formFactors || []).join(', ')),
+      kvText('Ядра процессора', pr.cores ? pr.cores : ''),
+      kvText('Оперативная память', pr.memoryGb ? pr.memoryGb + ' ГБ (оценка браузера)' : ''),
+      kvText('Батарея', bat ? bat.levelPercent + '%' + (bat.charging ? ' · заряжается' : ' · от батареи') + (bat.charging && bat.chargingTimeSec !== null ? ' · до полной ≈ ' + Math.round(bat.chargingTimeSec / 60) + ' мин' : '') + (!bat.charging && bat.dischargingTimeSec !== null ? ' · осталось ≈ ' + Math.round(bat.dischargingTimeSec / 60) + ' мин' : '') : ''),
+      kvText('WebGPU', [wg.vendor, wg.architecture, wg.device, wg.description].filter(Boolean).join(' · ')),
+      kvText('Cookies включены', pr.cookieEnabled === undefined ? '' : (pr.cookieEnabled ? 'да' : 'нет')),
+      kvText('Do Not Track', pr.doNotTrack ? String(pr.doNotTrack) : ''),
+      kvText('Признак автоматизации (webdriver)', pr.webdriver === undefined ? '' : (pr.webdriver ? 'да' : 'нет'))
+    ].join('');
+    const gpuRows = [
+      kvText('Видеокарта', gpuD.text),
+      kvText('WebGL vendor', gpu.vendor),
+      kvText('WebGL renderer', gpu.renderer),
+      kvText('Версия WebGL', gpu.version),
+      kvText('Язык шейдеров', gpu.shadingLanguage),
+      kvText('Макс. размер текстуры', gpu.maxTextureSize),
+      kvText('WebGPU', [wg.vendor, wg.architecture, wg.description].filter(Boolean).join(' · '))
+    ].join('');
+    const brRows = [
+      kvText('Браузер / оболочка', (pr.browser || '—') + (pr.shell ? ' · ' + pr.shell : '')),
+      kvText('Бренды (UA-CH)', (hints.brands || []).join(' · ')),
+      kvText('Полные версии', (hints.fullVersionList || []).join(' · ')),
+      kvText('Версия движка', hints.uaFullVersion),
+      kvText('User-Agent', pr.userAgent)
+    ].join('');
+    const screenRows = [
+      kvText('Экран', pr.screen ? pr.screen + (pr.pixelRatio ? ' · масштаб ×' + pr.pixelRatio : '') : ''),
+      kvText('Доступная область', pr.screenAvailable),
+      kvText('Окно игры/браузера', pr.window),
+      kvText('Глубина цвета', [pr.colorDepth ? pr.colorDepth + ' бит' : '', pr.pixelDepth && pr.pixelDepth !== pr.colorDepth ? 'пиксель ' + pr.pixelDepth + ' бит' : ''].filter(Boolean).join(' · ')),
+      kvText('Ориентация', pr.orientation === 'landscape-primary' ? 'альбомная' : (pr.orientation === 'portrait-primary' ? 'портретная' : pr.orientation)),
+      kvText('Сенсорный ввод', pr.touch === undefined ? '' : (pr.touch ? 'да' : 'нет')),
+      kvText('Указатель', pr.pointerCoarse === undefined ? '' : (pr.pointerCoarse ? 'грубый (палец)' : 'точный (мышь/стилус)') + (pr.hover ? ' · наведение есть' : ' · наведения нет')),
+      kvText('Анимации', pr.reducedMotion === undefined ? '' : (pr.reducedMotion ? 'уменьшены в системе' : 'обычные'))
+    ].join('');
+    const localeRows = [
+      kvText('Основной язык', pr.language),
+      kvText('Языки системы', (pr.languages || []).join(', ')),
+      kvText('Локаль', pr.locale),
+      kvText('Часовой пояс', pr.timezone ? pr.timezone + (pr.timezoneOffsetMin !== undefined ? ' · ' + fmtUtcOffset(pr.timezoneOffsetMin) : '') : ''),
+      kvText('Смещение UTC', pr.timezoneOffsetMin !== undefined ? fmtUtcOffset(pr.timezoneOffsetMin) : '')
+    ].join('');
+    const gameRows = [
+      kvText('Заходов в игру', fmtInt(p.launches)),
+      kvText('Начато попыток', fmtInt(p.started)),
+      kvText('Завершено попыток', fmtInt(p.finished)),
+      kvText('Лучший счёт', p.best === null ? '—' : fmtInt(p.best)),
+      kvText('Средний счёт', p.avg === null ? '—' : fmtDec(p.avg, 1)),
+      kvText('Всего событий', fmtInt(p.events)),
+      kvText('Первый запуск', fmtLocal(p.firstTs)),
+      kvText('Последняя активность', fmtLocal(p.lastTs) + ' (' + ago(p.lastTs) + ')'),
+      kvText('Последнее событие', eventLabel(p.lastEvent))
+    ].join('');
+    const ck = pr.cookies || {};
+    const cookieRows = [
+      kvText('Cookies разрешены браузером', ck.enabled === undefined ? '' : (ck.enabled ? 'да' : 'нет')),
+      kvText('Наша cookie игрока', ck.firstPartyWritten ? 'записана и прочитана обратно' : 'не сохранилась (браузер или режим блокирует cookie)'),
+      kvText('Имя нашей cookie', ck.firstPartyName || 'kirpich_player_id'),
+      kvText('Значение нашей cookie', ck.firstPartyValue ? '#' + idShort + ' (тот же анонимный ID игрока)' : ''),
+      kvText('Вторая наша cookie', ck.firstSeenWritten ? (ck.firstSeenName || 'kirpich_first_seen') + ' — время первого запуска' : ''),
+      kvText('Атрибуты нашей cookie', ck.firstPartyWritten ? ['Path=/', 'SameSite=' + (ck.sameSite || 'Lax'), ck.maxAgeDays ? 'Max-Age=' + (ck.maxAgeDays * 86400) + ' (' + ck.maxAgeDays + ' дн.)' : '', ck.secure ? 'Secure' : 'без Secure (файл/http)'].filter(Boolean).join(' · ') : ''),
+      kvText('Cookie этого сайта, видимые игре', (ck.names || []).length ? ck.names.join(', ') : 'нет'),
+      kvText('Cookie Store API', ck.cookieStoreApi === undefined ? '' : (ck.cookieStoreApi ? 'доступен' : 'не поддерживается'))
+    ].join('');
+    $('modalBody').innerHTML =
+      '<div class="profile-head"><div class="profile-avatar">' + lineIcon(deviceIconFor(kind), 32) + '</div><div>' +
+        '<h2 id="modalTitle">' + esc(kind) + ' · <span class="mono">#' + esc(idShort) + '</span></h2>' +
+        '<div class="cell-sub">' + esc(os.name) + ' · ' + esc(br.label) + ' · ' + esc(gpuD.text) + '</div>' +
+        '<div class="profile-badges">' + badge + (net.ip ? '<span class="badge off">' + flagImg(net.countryCode) + esc(net.ip) + '</span>' : '') + (geo ? '<span class="badge off">' + esc(geo) + '</span>' : '') + (pr.shell ? '<span class="badge new">' + esc(pr.shell) + '</span>' : '') + '</div>' +
+      '</div></div>' +
+      '<div class="profile-grid">' +
+        profileSection('wifi', 'Сеть и местоположение', netRows) +
+        profileSection('shieldCheck', 'Куки и идентификаторы', cookieRows) +
+        profileSection('cpu', 'Компьютер и система', sysRows) +
+        profileSection('gpu', 'Видеокарта и графика', gpuRows) +
+        profileSection('appWindow', 'Браузер и оболочка', brRows) +
+        profileSection('monitor', 'Экран и ввод', screenRows) +
+        profileSection('globe', 'Язык и время', localeRows) +
+        profileSection('gauge', 'Игровая статистика', gameRows) +
+      '</div>' +
+      '<details class="profile-raw"><summary>Все сырые данные профиля (JSON)</summary><pre>' + esc(JSON.stringify(pr, null, 2)) + '</pre></details>';
+    $('playerModal').classList.remove('is-hidden');
+    document.body.style.overflow = 'hidden';
+    try { $('modalClose').focus(); } catch (e) { /* ignore */ }
+  }
+  function closePlayerModal() {
+    $('playerModal').classList.add('is-hidden');
+    document.body.style.overflow = '';
+  }
+  $('playersWrap').addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-player]') : null;
+    if (btn) openPlayerModal(btn.getAttribute('data-player'));
+  });
+  $('modalClose').addEventListener('click', closePlayerModal);
+  $('playerModal').addEventListener('click', (e) => { if (e.target === $('playerModal')) closePlayerModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('playerModal').classList.contains('is-hidden')) closePlayerModal(); });
+
+  function renderAttempts(a) {
+    const list = a.attempts.slice().sort((x, y) => y.ts - x.ts).slice(0, MAX_ATTEMPTS);
+    if (!list.length) { $('attemptsWrap').innerHTML = emptyBox('Пока ни одной завершённой попытки'); return; }
+    const rows = list.map((at) => {
+      const info = causeInfo(at.cause);
+      return '<tr>' +
+        '<td title="' + esc(fmtLocal(at.ts)) + '">' + esc(ago(at.ts)) + '<span class="cell-sub">' + esc(fmtLocal(at.ts)) + '</span></td>' +
+        '<td><span class="mono">#' + esc(String(at.install).replace(/^p-/, '').slice(0, 8)) + '</span></td>' +
+        '<td><span class="score-pill' + (at.score === 0 ? ' zero' : '') + '">' + esc(at.score) + '</span></td>' +
+        '<td>' + esc(at.rank) + '</td>' +
+        '<td><span class="cause ' + esc(info.tone) + '">' + esc(info.label) + '</span>' + (at.newRecord ? ' <span class="badge new" title="Новый личный рекорд">рекорд</span>' : '') + '</td>' +
+        '<td class="num">' + (at.flaps === null ? '—' : fmtInt(at.flaps)) + '</td>' +
+        '<td class="num">' + (at.durationMs === null ? '—' : esc(fmtDuration(at.durationMs))) + '</td>' +
+        '<td class="num">' + (at.attempt === null ? '—' : '№' + esc(at.attempt)) + '</td>' +
+      '</tr>';
+    }).join('');
+    $('attemptsWrap').innerHTML = '<div class="table-wrap"><table><thead><tr>' +
+      '<th>Когда</th><th>Игрок</th><th class="num">Очки</th><th>Звание</th><th>Причина</th><th class="num">Взмахов</th><th class="num">Полёт</th><th class="num">Попытка</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function eventDetails(ev) {
+    const p = ev.props || {};
+    switch (ev.name) {
+      case 'app_open': return [p.os, p.browser, p.screen, p.language, p.timezone].filter(Boolean).join(' · ');
+      case 'game_start': return 'попытка №' + (p.attempt ?? '?') + (p.restart ? ' · после рестарта' : '');
+      case 'game_over': return 'очки: ' + (p.score ?? '?') + ' · ' + causeInfo(p.cause).label + (p.flaps !== undefined ? ' · взмахов: ' + p.flaps : '') + (p.durationMs !== undefined ? ' · ' + fmtDuration(Number(p.durationMs)) : '');
+      case 'pause': return 'на паузе при счёте ' + (p.score ?? '?') + (p.auto ? ' · автоматически' : '');
+      case 'resume': return 'счёт ' + (p.score ?? '?');
+      case 'mute': return p.muted ? 'звук выключен' : 'звук включён';
+      case 'session_end': return 'попыток: ' + (p.attempts ?? 0) + ' · лучший счёт: ' + (p.best ?? 0) + ' · в игре: ' + fmtDuration(Number(p.playMs) || 0);
+      default: return Object.keys(p).slice(0, 6).map((k) => k + ': ' + (typeof p[k] === 'object' ? JSON.stringify(p[k]) : p[k])).join(' · ');
+    }
+  }
+
+  function renderEvents(events) {
+    const list = events.slice().sort((a, b) => b.ts - a.ts).slice(0, MAX_EVENTS);
+    $('eventsCount').textContent = '· всего ' + fmtInt(events.length) + ', показаны последние ' + Math.min(events.length, MAX_EVENTS);
+    if (!list.length) { $('eventsWrap').innerHTML = emptyBox('Событий пока нет'); return; }
+    const rows = list.map((ev) =>
+      '<tr>' +
+        '<td class="num" title="' + esc(fmtLocal(ev.ts)) + '">' + esc(timeFmt.format(new Date(ev.ts))) + '</td>' +
+        '<td><span class="mono">#' + esc(String(ev.install).replace(/^p-/, '').slice(0, 8)) + '</span></td>' +
+        '<td><span class="event-name">' + esc(eventLabel(ev.name)) + '</span></td>' +
+        '<td>' + esc(eventDetails(ev)) + '</td>' +
+      '</tr>'
+    ).join('');
+    $('eventsWrap').innerHTML = '<div class="table-wrap"><table><thead><tr><th class="num">Время</th><th>Игрок</th><th>Событие</th><th>Подробности</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function setStatus(state, title, sub) {
+    $('status').dataset.state = state;
+    $('statusTitle').textContent = title;
+    $('statusSub').textContent = sub;
+  }
+  function hideBanners() {
+    $('errorBanner').classList.add('is-hidden');
+  }
+
+  /* ---------- Вход по паролю администратора (сессия в HttpOnly-cookie) ---------- */
+  let loginMessage = '';
+  function showLogin(message) {
+    if (message !== undefined) loginMessage = message;
+    const gate = $('loginGate');
+    const wasHidden = gate.classList.contains('is-hidden');
+    gate.classList.remove('is-hidden');
+    const err = $('loginError');
+    if (loginMessage) { err.textContent = loginMessage; err.classList.remove('is-hidden'); }
+    else { err.textContent = ''; err.classList.add('is-hidden'); }
+    if (wasHidden) setTimeout(() => { try { $('loginKey').focus(); } catch (e) {} }, 80);
+  }
+  function hideLogin() {
+    loginMessage = '';
+    $('loginGate').classList.add('is-hidden');
+    $('loginError').classList.add('is-hidden');
+  }
+
+  let inflight = false;
+  let authOk = false;
+  async function refresh() {
+    if (inflight) return;
+    inflight = true;
+    try {
+      const res = await fetch('/api/stats', { cache: 'no-store', credentials: 'same-origin' });
+      if (res.status === 401) {
+        authOk = false;
+        hideBanners();
+        setStatus('wait', 'Нужен вход', 'введите пароль администратора');
+        showLogin();
+        $('logoutBtn').classList.add('is-hidden');
+        return;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      authOk = true;
+      hideLogin();
+      hideBanners();
+      $('logoutBtn').classList.toggle('is-hidden', !(data.source && data.source.authRequired));
+      const now = Date.now();
+      const events = Array.isArray(data.events) ? data.events : [];
+      const a = analyze(events, now);
+      renderKpis(a);
+      renderCharts(a, now);
+      renderPlayers(a);
+      renderAttempts(a);
+      renderEvents(events);
+      $('emptyCallout').classList.toggle('is-hidden', events.length > 0);
+
+      setStatus('live', 'Приём событий активен', 'обновлено ' + timeFmt.format(new Date(now)) + ' · событий в архиве: ' + fmtInt(events.length));
+      $('warnBanner').classList.add('is-hidden');
+      $('footer').textContent = 'Данные хранятся в архиве приёмника (analytics/data/events.jsonl) · приём: ' + (data.source && data.source.mode ? data.source.mode : 'свой сервер') + ' · обновление каждые 2,5 с.';
+    } catch (e) {
+      setStatus('error', 'Нет связи с сервером аналитики', 'проверьте соединение');
+      $('errorBanner').textContent = 'Не удалось получить данные (' + (e && e.message ? e.message : 'ошибка сети') + '). Проверьте соединение и обновите страницу.';
+      $('errorBanner').classList.remove('is-hidden');
+    } finally {
+      inflight = false;
+    }
+  }
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = $('loginKey').value.trim();
+    if (!val) return;
+    $('loginBtn').disabled = true;
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: val, remember: $('loginRemember').checked })
+      });
+      if (res.ok) {
+        $('loginKey').value = '';
+        loginMessage = '';
+        await refresh();
+      } else {
+        let info = null;
+        try { info = await res.json(); } catch (err) { /* ignore */ }
+        if (res.status === 429) {
+          const mins = info && info.retryAfterSec ? Math.ceil(info.retryAfterSec / 60) : 5;
+          showLogin('Слишком много неверных попыток. Подождите ' + mins + ' мин. и попробуйте снова.');
+        } else {
+          showLogin('Неверный пароль. Попробуйте ещё раз.');
+        }
+      }
+    } catch (err) {
+      showLogin('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.');
+    } finally {
+      $('loginBtn').disabled = false;
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) { /* ignore */ }
+    authOk = false;
+    $('logoutBtn').classList.add('is-hidden');
+    hideLogin();
+    setStatus('wait', 'Нужен вход', 'введите пароль администратора');
+    showLogin();
+  });
+
+  async function downloadExport(url, filename) {
+    try {
+      const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+      if (res.status === 401) { showLogin(); return; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      const u = URL.createObjectURL(blob);
+      a.href = u; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 1500);
+    } catch (e) {
+      alert('Не удалось скачать файл: ' + (e && e.message ? e.message : e));
+    }
+  }
+  $('exportCsv').addEventListener('click', (e) => { e.preventDefault(); downloadExport('/api/export.csv', 'kirpich-events.csv'); });
+  $('exportJson').addEventListener('click', (e) => { e.preventDefault(); downloadExport('/api/export.json', 'kirpich-events.json'); });
+
+  refresh();
+  setInterval(refresh, REFRESH_MS);
+})();
+</script>
+</body>
+</html>

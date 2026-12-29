@@ -1,0 +1,33 @@
+# Секреты и локальные настройки — никогда не коммитить
+*.env
+*.env.*
+deploy/server/kirpich.env
+**/kirpich.env
+*.pem
+*.pfx
+*.key
+
+# Артефакты сборки и зависимости (скачиваются/создаются заново)
+dist/
+desktop/vendor/
+*.nupkg
+*.zip
+desktop/app.ico
+
+# Пользовательские данные WebView2 и тестовые профили
+dist/KirpichData/
+desktop/selftest/
+tests/shots/
+tests/.tmp-*
+
+# Логи и временные файлы
+*.log
+*.tmp
+!audit/kirpich/evidence/*.log
+Thumbs.db
+.DS_Store
+
+# Среда разработки
+node_modules/
+.vscode/
+.idea/

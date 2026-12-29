@@ -1,0 +1,14 @@
+{
+  "vw": 320,
+  "scrollW": 320,
+  "overflowX": false,
+  "stage": {
+    "w": 309,
+    "h": 669
+  },
+  "menuRect": {
+    "top": 371,
+    "bottom": 605
+  },
+  "off": []
+}

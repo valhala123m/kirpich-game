@@ -1,0 +1,177 @@
+[
+  {
+    "text": "Облики за рекорд открываются бесплатно, остальные покуп",
+    "px": 11,
+    "tag": "p",
+    "id": "wardrobeHint",
+    "cls": "collection-sub"
+  },
+  {
+    "text": "Облики",
+    "px": 11,
+    "tag": "button",
+    "id": "",
+    "cls": "shop-tab is-active"
+  },
+  {
+    "text": "1/9",
+    "px": 11,
+    "tag": "b",
+    "id": "skinCount",
+    "cls": ""
+  },
+  {
+    "text": "Аксессуары",
+    "px": 11,
+    "tag": "button",
+    "id": "",
+    "cls": "shop-tab"
+  },
+  {
+    "text": "0/3",
+    "px": 11,
+    "tag": "b",
+    "id": "accessoryCount",
+    "cls": ""
+  },
+  {
+    "text": "Следы",
+    "px": 11,
+    "tag": "button",
+    "id": "",
+    "cls": "shop-tab"
+  },
+  {
+    "text": "0/2",
+    "px": 11,
+    "tag": "b",
+    "id": "trailCount",
+    "cls": ""
+  },
+  {
+    "text": "Выбран",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Рекорд 5",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock"
+  },
+  {
+    "text": "Нужен рекорд: 5",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Рекорд 12",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock"
+  },
+  {
+    "text": "Нужен рекорд: 12",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Рекорд 20",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock"
+  },
+  {
+    "text": "Нужен рекорд: 20",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Рекорд 30",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock"
+  },
+  {
+    "text": "Нужен рекорд: 30",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Рекорд 45",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock"
+  },
+  {
+    "text": "Нужен рекорд: 45",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Купить · 45",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock is-price"
+  },
+  {
+    "text": "Не хватает 40",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Купить · 55",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock is-price"
+  },
+  {
+    "text": "Не хватает 50",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "Купить · 90",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-lock is-price"
+  },
+  {
+    "text": "Не хватает 85",
+    "px": 11,
+    "tag": "span",
+    "id": "",
+    "cls": "skin-status"
+  },
+  {
+    "text": "кирпичиков",
+    "px": 11.3,
+    "tag": "span",
+    "id": "",
+    "cls": ""
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "text": "Он не умел летать. Но очень старался",
+    "px": 10,
+    "tag": "p",
+    "id": "",
+    "cls": "kicker"
+  },
+  {
+    "text": "версия 1.7.0",
+    "px": 10,
+    "tag": "div",
+    "id": "",
+    "cls": "build-line"
+  },
+  {
+    "text": "1/10",
+    "px": 10.3,
+    "tag": "b",
+    "id": "awardsCount",
+    "cls": ""
+  },
+  {
+    "text": "Статистика выключена — данные не отправляются",
+    "px": 10.5,
+    "tag": "span",
+    "id": "privacyText",
+    "cls": ""
+  },
+  {
+    "text": "включить",
+    "px": 10.5,
+    "tag": "button",
+    "id": "btnAnalytics",
+    "cls": "link-btn"
+  }
+]

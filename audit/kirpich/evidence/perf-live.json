@@ -1,0 +1,30 @@
+{
+  "perf": {
+    "lcp": 884,
+    "cls": 0.03585069444444444,
+    "lt": [
+      113
+    ]
+  },
+  "ttfb": 488,
+  "dcl": 957,
+  "load": 957,
+  "fcp": 884,
+  "totalTransfer": 64269,
+  "resourceCount": 6,
+  "by": {
+    "style.css": 9009,
+    "analytics-config.js": 1221,
+    "analytics.js": 11533,
+    "game.js": 38010,
+    "vce701823e78c4301a35b7e07294d87301792088814092": 0,
+    "rum": 300
+  },
+  "title": "Кирпич, который научился летать",
+  "state": "menu",
+  "analytics": false,
+  "version": "версия 1.6.1",
+  "resourceNames": [
+    "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+  ]
+}

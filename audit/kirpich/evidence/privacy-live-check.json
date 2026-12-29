@@ -1,0 +1,25 @@
+{
+  "info": {
+    "pref": false,
+    "enabled": false,
+    "configured": true,
+    "queue": 0,
+    "label": "Статистика выключена — данные не отправляются",
+    "btn": "включить",
+    "version": "версия 1.7.0",
+    "cookie": "",
+    "storage": [
+      "brick-flight-coins-v1",
+      "brick-flight-install-v1",
+      "brick-flight-analytics-first-v1"
+    ]
+  },
+  "requests": [
+    "https://kirpich.zakenl2valakas.xyz/play/?v=1.7.0&audit=privacy",
+    "https://kirpich.zakenl2valakas.xyz/play/style.css?v=1.7.0",
+    "https://kirpich.zakenl2valakas.xyz/play/analytics-config.js?v=1.7.0",
+    "https://kirpich.zakenl2valakas.xyz/play/analytics.js?v=1.7.0",
+    "https://kirpich.zakenl2valakas.xyz/play/game.js?v=1.7.0",
+    "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
+  ]
+}

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Syntax and local regression tests
+        shell: pwsh
+        run: ./tools/run-tests.ps1
+      - name: Build Windows executable (pinned WebView2 SDK SHA-512 check)
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File desktop/build.ps1
+      - name: Package and generate SBOM, checksums and local provenance
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-release.ps1

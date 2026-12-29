@@ -1,0 +1,68 @@
+[
+  {
+    "tag": "BODY"
+  },
+  {
+    "tag": "button",
+    "id": "btnResume",
+    "cls": "btn",
+    "text": "Продолжить",
+    "outline": "solid 4px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      581,
+      459,
+      277,
+      78
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnPauseMenu",
+    "cls": "btn btn-quiet",
+    "text": "В меню",
+    "outline": "solid 3px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      652,
+      545,
+      136,
+      48
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "BODY"
+  },
+  {
+    "tag": "button",
+    "id": "btnMute",
+    "cls": "round-btn",
+    "text": "Выключить звук и музыку",
+    "outline": "solid 3px rgb(255, 255, 255)",
+    "boxShadow": false,
+    "rect": [
+      946,
+      45,
+      54,
+      54
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnResume",
+    "cls": "btn",
+    "text": "Продолжить",
+    "outline": "solid 4px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      581,
+      459,
+      277,
+      78
+    ],
+    "hiddenByAncestor": false
+  }
+]

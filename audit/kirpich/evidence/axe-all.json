@@ -1,0 +1,619 @@
+{
+  "desktop-menu": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 17,
+        "targets": [
+          [
+            ".kicker"
+          ],
+          [
+            ".title-main"
+          ],
+          [
+            ".title-sub"
+          ],
+          [
+            ".or:nth-child(2)"
+          ],
+          [
+            ".or:nth-child(4)"
+          ],
+          [
+            ".controls > p"
+          ],
+          [
+            "#btnStart"
+          ],
+          [
+            "#btnWardrobe"
+          ],
+          [
+            "#menuCoins"
+          ],
+          [
+            "#btnAwards"
+          ],
+          [
+            ".chip-medal"
+          ],
+          [
+            "#awardsCount"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 59
+  },
+  "desktop-workshop-skins": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 11,
+        "targets": [
+          [
+            "#wardrobeTitle"
+          ],
+          [
+            "#wardrobeHint"
+          ],
+          [
+            "button[data-skin=\"silicate\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"gold\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"fireclay\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"emerald\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"cosmos\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"marble\"] > .skin-preview > .is-price.skin-lock"
+          ],
+          [
+            "button[data-skin=\"rust\"] > .skin-preview > .is-price.skin-lock"
+          ],
+          [
+            "button[data-skin=\"neon\"] > .skin-preview > .is-price.skin-lock"
+          ],
+          [
+            "#btnWardrobeDone"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnWardrobeClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 35,
+    "inapplicable": 55
+  },
+  "desktop-workshop-accessories": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 6,
+        "targets": [
+          [
+            "#wardrobeTitle"
+          ],
+          [
+            "#wardrobeHint"
+          ],
+          [
+            "button[data-item=\"helmet\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "button[data-item=\"tophat\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "button[data-item=\"ushanka\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "#btnWardrobeDone"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnWardrobeClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 34,
+    "inapplicable": 56
+  },
+  "desktop-workshop-trails": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 5,
+        "targets": [
+          [
+            "#wardrobeTitle"
+          ],
+          [
+            "#wardrobeHint"
+          ],
+          [
+            "button[data-item=\"stars\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "button[data-item=\"bubbles\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "#btnWardrobeDone"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnWardrobeClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 34,
+    "inapplicable": 56
+  },
+  "desktop-awards": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 13,
+        "targets": [
+          [
+            "#awardsTitle"
+          ],
+          [
+            ".awards-card > .collection-sub"
+          ],
+          [
+            "div[data-ach=\"firstFlight\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"firstCrack\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"pigeon\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"laundry\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"ten\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"twentyFive\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"legend\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"collector\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"veteran\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"marathon\"] > .ach-mark"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnAwardsClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 58
+  },
+  "desktop-pause": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 2,
+        "targets": [
+          [
+            "#btnResume"
+          ],
+          [
+            "#btnPauseMenu"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 59
+  },
+  "desktop-gameover": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 18,
+        "targets": [
+          [
+            ".stamp"
+          ],
+          [
+            "#overTitle"
+          ],
+          [
+            "#deathCause"
+          ],
+          [
+            ".score-box:nth-child(1) > .score-label"
+          ],
+          [
+            "#finalScore"
+          ],
+          [
+            ".score-box:nth-child(2) > .score-label"
+          ],
+          [
+            "#finalBest"
+          ],
+          [
+            "div[data-medal=\"bronze\"] > .medal-coin"
+          ],
+          [
+            "div[data-medal=\"bronze\"] > .medal-name"
+          ],
+          [
+            "div[data-medal=\"silver\"] > .medal-coin"
+          ],
+          [
+            "div[data-medal=\"silver\"] > .medal-name"
+          ],
+          [
+            "div[data-medal=\"gold\"] > .medal-coin"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 59
+  },
+  "mobile-menu": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 13,
+        "targets": [
+          [
+            ".title-main"
+          ],
+          [
+            ".title-sub"
+          ],
+          [
+            ".controls > p"
+          ],
+          [
+            "#btnStart"
+          ],
+          [
+            "#btnWardrobe"
+          ],
+          [
+            "#menuCoins"
+          ],
+          [
+            "#btnAwards"
+          ],
+          [
+            ".chip-medal"
+          ],
+          [
+            "#awardsCount"
+          ],
+          [
+            ".best-line"
+          ],
+          [
+            "#privacyLine"
+          ],
+          [
+            "#privacyText"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 59
+  },
+  "mobile-workshop-skins": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 11,
+        "targets": [
+          [
+            "#wardrobeTitle"
+          ],
+          [
+            "#wardrobeHint"
+          ],
+          [
+            "button[data-skin=\"silicate\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"gold\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"fireclay\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"emerald\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"cosmos\"] > .skin-preview > .skin-lock"
+          ],
+          [
+            "button[data-skin=\"marble\"] > .skin-preview > .is-price.skin-lock"
+          ],
+          [
+            "button[data-skin=\"rust\"] > .skin-preview > .is-price.skin-lock"
+          ],
+          [
+            "button[data-skin=\"neon\"] > .skin-preview > .is-price.skin-lock"
+          ],
+          [
+            "#btnWardrobeDone"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnWardrobeClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 34,
+    "inapplicable": 56
+  },
+  "mobile-workshop-accessories": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 6,
+        "targets": [
+          [
+            "#wardrobeTitle"
+          ],
+          [
+            "#wardrobeHint"
+          ],
+          [
+            "button[data-item=\"helmet\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "button[data-item=\"tophat\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "button[data-item=\"ushanka\"] > .skin-preview > .skin-lock.is-price"
+          ],
+          [
+            "#btnWardrobeDone"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnWardrobeClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 34,
+    "inapplicable": 56
+  },
+  "mobile-awards": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 13,
+        "targets": [
+          [
+            "#awardsTitle"
+          ],
+          [
+            ".awards-card > .collection-sub"
+          ],
+          [
+            ".is-unlocked > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"firstCrack\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"pigeon\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"laundry\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"ten\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"twentyFive\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"legend\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"collector\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"veteran\"] > .ach-mark"
+          ],
+          [
+            "div[data-ach=\"marathon\"] > .ach-mark"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnAwardsClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 58
+  },
+  "mobile-pause": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 2,
+        "targets": [
+          [
+            "#btnResume"
+          ],
+          [
+            "#btnPauseMenu"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 59
+  },
+  "mobile-gameover": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 15,
+        "targets": [
+          [
+            ".stamp"
+          ],
+          [
+            "#overTitle"
+          ],
+          [
+            "#deathCause"
+          ],
+          [
+            ".score-box:nth-child(1) > .score-label"
+          ],
+          [
+            "#finalScore"
+          ],
+          [
+            ".score-box:nth-child(2) > .score-label"
+          ],
+          [
+            "#finalBest"
+          ],
+          [
+            "div[data-medal=\"bronze\"] > .medal-coin"
+          ],
+          [
+            "div[data-medal=\"bronze\"] > .medal-name"
+          ],
+          [
+            "div[data-medal=\"silver\"] > .medal-coin"
+          ],
+          [
+            "div[data-medal=\"silver\"] > .medal-name"
+          ],
+          [
+            "div[data-medal=\"gold\"] > .medal-coin"
+          ]
+        ]
+      }
+    ],
+    "passes": 32,
+    "inapplicable": 59
+  }
+}

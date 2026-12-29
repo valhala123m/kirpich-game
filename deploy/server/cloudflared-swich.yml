@@ -1,0 +1,9 @@
+tunnel: 421b3463-5df5-47e6-91e4-185ffa8e6ff8
+credentials-file: /etc/cloudflared/421b3463-5df5-47e6-91e4-185ffa8e6ff8.json
+
+ingress:
+  - hostname: swich.zakenl2valakas.xyz
+    service: http://127.0.0.1:8795
+  - hostname: kirpich.zakenl2valakas.xyz
+    service: http://127.0.0.1:8796
+  - service: http_status:404

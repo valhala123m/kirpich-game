@@ -1,0 +1,200 @@
+[
+  {
+    "tag": "button",
+    "id": "btnMute",
+    "cls": "round-btn",
+    "text": "Выключить звук и музыку",
+    "outline": "solid 3px rgb(255, 255, 255)",
+    "boxShadow": false,
+    "rect": [
+      946,
+      45,
+      54,
+      54
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnStart",
+    "cls": "btn btn-big",
+    "text": "В первый полёт!",
+    "outline": "solid 4px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      529,
+      678,
+      382,
+      84
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnWardrobe",
+    "cls": "chip-btn",
+    "text": "Мастерская 0: 0 кирпичиков, обликов 1 из 9",
+    "outline": "solid 2px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      507,
+      771,
+      209,
+      39
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnAwards",
+    "cls": "chip-btn",
+    "text": "Достижения 0/10: медали и достижения, открыто 0 из 10",
+    "outline": "solid 2px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      726,
+      771,
+      207,
+      39
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnAnalytics",
+    "cls": "link-btn",
+    "text": "Включить статистику",
+    "outline": "solid 2px rgb(255, 228, 168)",
+    "boxShadow": false,
+    "rect": [
+      859,
+      857,
+      63,
+      18
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "BODY"
+  },
+  {
+    "tag": "button",
+    "id": "btnMute",
+    "cls": "round-btn",
+    "text": "Выключить звук и музыку",
+    "outline": "solid 3px rgb(255, 255, 255)",
+    "boxShadow": false,
+    "rect": [
+      946,
+      45,
+      54,
+      54
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnStart",
+    "cls": "btn btn-big",
+    "text": "В первый полёт!",
+    "outline": "solid 4px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      529,
+      678,
+      382,
+      84
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnWardrobe",
+    "cls": "chip-btn",
+    "text": "Мастерская 0: 0 кирпичиков, обликов 1 из 9",
+    "outline": "solid 2px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      507,
+      771,
+      209,
+      39
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnAwards",
+    "cls": "chip-btn",
+    "text": "Достижения 0/10: медали и достижения, открыто 0 из 10",
+    "outline": "solid 2px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      726,
+      771,
+      207,
+      39
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnAnalytics",
+    "cls": "link-btn",
+    "text": "Включить статистику",
+    "outline": "solid 2px rgb(255, 228, 168)",
+    "boxShadow": false,
+    "rect": [
+      859,
+      857,
+      63,
+      18
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnMute",
+    "cls": "round-btn",
+    "text": "Выключить звук и музыку",
+    "outline": "solid 3px rgb(255, 255, 255)",
+    "boxShadow": false,
+    "rect": [
+      946,
+      45,
+      54,
+      54
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnStart",
+    "cls": "btn btn-big",
+    "text": "В первый полёт!",
+    "outline": "solid 4px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      529,
+      678,
+      382,
+      84
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnWardrobe",
+    "cls": "chip-btn",
+    "text": "Мастерская 0: 0 кирпичиков, обликов 1 из 9",
+    "outline": "solid 2px rgb(255, 255, 255)",
+    "boxShadow": true,
+    "rect": [
+      507,
+      771,
+      209,
+      39
+    ],
+    "hiddenByAncestor": false
+  }
+]

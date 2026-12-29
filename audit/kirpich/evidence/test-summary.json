@@ -1,0 +1,80 @@
+﻿[
+    {
+        "test":  "interactions",
+        "exit":  1,
+        "seconds":  19.1,
+        "last":  " 1 CHECK(S) FAILED"
+    },
+    {
+        "test":  "music",
+        "exit":  0,
+        "seconds":  17.9,
+        "last":  " MUSIC CHECKS PASSED"
+    },
+    {
+        "test":  "mobile-audio",
+        "exit":  0,
+        "seconds":  13.2,
+        "last":  " MOBILE AUDIO CHECKS PASSED"
+    },
+    {
+        "test":  "mobile",
+        "exit":  1,
+        "seconds":  24.4,
+        "last":  " 6 MOBILE CHECK(S) FAILED"
+    },
+    {
+        "test":  "progress",
+        "exit":  0,
+        "seconds":  42,
+        "last":  " PROGRESS UPDATE PASSED"
+    },
+    {
+        "test":  "shop",
+        "exit":  0,
+        "seconds":  39.6,
+        "last":  " SHOP CHECKS PASSED"
+    },
+    {
+        "test":  "menu-return",
+        "exit":  0,
+        "seconds":  15.5,
+        "last":  " MENU RETURN CHECKS PASSED"
+    },
+    {
+        "test":  "web-game",
+        "exit":  0,
+        "seconds":  9.4,
+        "last":  " WEB GAME CHECKS PASSED"
+    },
+    {
+        "test":  "playthrough",
+        "exit":  0,
+        "seconds":  82,
+        "last":  " PLAYTHROUGH PASSED"
+    },
+    {
+        "test":  "analytics",
+        "exit":  0,
+        "seconds":  9.4,
+        "last":  " ALL ANALYTICS CHECKS PASSED"
+    },
+    {
+        "test":  "site-auth",
+        "exit":  0,
+        "seconds":  3.8,
+        "last":  "PASS  нет ошибок JS ALL SITE AUTH CHECKS PASSED"
+    },
+    {
+        "test":  "site-live",
+        "exit":  0,
+        "seconds":  16,
+        "last":  " LIVE SITE CHECKS PASSED"
+    },
+    {
+        "test":  "visual",
+        "exit":  0,
+        "seconds":  9.6,
+        "last":  "mid snapshot: {\"state\":\"playing\",\"score\":2,\"speed\":178.4,\"obstacles\":[{\"x\":131,\"type\":\"building\",\"gap\":202,\"top\":232,\"bottom\":434,\"laneY\":333},{\"x\":415,\"type\":\"building\",\"gap\":200,\"top\":239,\"bottom\":439,\"laneY\":339}]} page errors: []"
+    }
+]
