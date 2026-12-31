@@ -16,7 +16,7 @@ window.KIRPICH_ANALYTICS_CONFIG = {
   "telegramBotToken": "",
   "telegramChatId": "",
   "telegramEvents": ["app_open", "game_over", "session_end"],
-  "gameVersion": "1.7.0",
+  "gameVersion": "1.7.1",
   "flushIntervalMs": 5000,
   "batchSize": 5,
   "maxQueue": 400,

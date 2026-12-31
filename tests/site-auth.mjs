@@ -48,12 +48,18 @@ try {
   const post = await fetch(BASE + '/collect?k=' + KEY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8', Origin: 'https://kirpich.local' }, body: JSON.stringify(env) });
   check('POST /collect с ключом работает без входа администратора и с CORS только для своего origin', post.status === 200 && post.headers.get('access-control-allow-origin') === 'https://kirpich.local', { status: post.status, cors: post.headers.get('access-control-allow-origin') });
   check('POST /collect без ключа -> 403', (await fetch(BASE + '/collect', { method: 'POST', body: JSON.stringify(env) })).status === 403);
+  const authStats = await (await fetch(BASE + '/api/stats', { headers: { Authorization: 'Bearer ' + ADMIN } })).json();
+  const legacyEvent = authStats.events.find((e) => e.id === 'e-authcheck-1');
+  check('старый клиент с IP/гео/экраном не проносит их в архив', legacyEvent && !('net' in legacyEvent) &&
+    ['net', 'userAgent', 'screen', 'timezone', 'gpu', 'cores'].every((k) => legacyEvent.props[k] === undefined) &&
+    !JSON.stringify(authStats.events).includes('203.0.113.45') && !JSON.stringify(authStats.events).includes('Глухов'),
+    legacyEvent && Object.keys(legacyEvent.props || {}));
 
   // Браузер: вход, сохранение cookie после перезагрузки, HttpOnly, выход.
   browser = await launch({ width: 1440, height: 1000, dpr: 1, port: 9351 });
   await browser.goto(BASE + '/', "document.getElementById('status').dataset.state === 'wait' && !document.getElementById('loginGate').classList.contains('is-hidden')");
   let ui = await browser.eval(`({ gate: !document.getElementById('loginGate').classList.contains('is-hidden'), remember: document.getElementById('loginRemember').checked, cookie: document.cookie })`);
-  check('браузер: экран входа, галочка «Запомнить меня» включена, HttpOnly-cookie не видна из JS', ui.gate === true && ui.remember === true && !ui.cookie.includes('kirpich_session'), ui);
+  check('браузер: экран входа, галочка «Запомнить меня» по умолчанию выключена, HttpOnly-cookie не видна из JS', ui.gate === true && ui.remember === false && !ui.cookie.includes('kirpich_session'), ui);
   await browser.eval(`(() => { document.getElementById('loginKey').value = 'wrong-pass'; document.getElementById('loginForm').requestSubmit(); return true; })()`);
   await sleepMs(700);
   ui = await browser.eval(`({ gate: !document.getElementById('loginGate').classList.contains('is-hidden'), error: document.getElementById('loginError').textContent })`);
@@ -62,7 +68,7 @@ try {
   await browser.waitFor("document.getElementById('loginGate').classList.contains('is-hidden') && document.querySelectorAll('#playersWrap tbody tr').length === 1 && document.querySelectorAll('#kpis .kpi').length === 8 && !document.getElementById('logoutBtn').classList.contains('is-hidden')", 8000);
   ui = await browser.eval(`({ cookie: document.cookie, status: document.getElementById('statusTitle').textContent, logoutVisible: !document.getElementById('logoutBtn').classList.contains('is-hidden'), text: document.body.innerText })`);
   check('браузер: после входа открыт дашборд, видна кнопка «Выйти»', ui.status === 'Приём событий активен' && ui.logoutVisible === true, { status: ui.status, logout: ui.logoutVisible });
-  check('браузер: данные игрока с IP/устройством на месте, cookie недоступна скриптам', ui.text.includes('203.0.113.45') && ui.text.includes('Глухов') && ui.text.includes('Windows 10/11') && !ui.cookie.includes('kirpich_session'));
+  check('браузер: обезличенное устройство на месте, IP/гео и старых колонок нет, cookie недоступна скриптам', ui.text.includes('Windows 10/11') && !ui.text.includes('203.0.113.45') && !ui.text.includes('Глухов') && !ui.text.includes('Сеть и местоположение') && !ui.cookie.includes('kirpich_session'));
 
   // Перезагрузка страницы: вход сохраняется за счёт cookie.
   await browser.goto(BASE + '/', "document.getElementById('status').dataset.state === 'live' && document.getElementById('loginGate').classList.contains('is-hidden')");

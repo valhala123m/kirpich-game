@@ -274,9 +274,9 @@
   <form class="login-card" id="loginForm" autocomplete="on">
     <div class="login-logo" aria-hidden="true">🧱</div>
     <h2 id="loginTitle">Панель аналитики</h2>
-    <p>Это личная панель автора игры. Введите пароль администратора, чтобы увидеть, кто запускал приложение, их IP и устройства.</p>
+    <p>Это личная панель автора игры. Введите пароль администратора, чтобы увидеть обезличенную статистику запусков, устройства в общих чертах и результаты полётов.</p>
     <input id="loginKey" name="password" type="password" autocomplete="current-password" placeholder="Пароль администратора" aria-label="Пароль администратора" required>
-    <label class="login-remember"><input type="checkbox" id="loginRemember" checked> Запомнить меня на 30 дней</label>
+    <label class="login-remember"><input type="checkbox" id="loginRemember"> Запомнить меня на 30 дней</label>
     <button type="submit" class="login-btn" id="loginBtn">Войти</button>
     <p class="login-error is-hidden" id="loginError" role="alert"></p>
   </form>
@@ -292,7 +292,7 @@
     <div>
       <p class="eyebrow">Кирпич, который научился летать</p>
       <h1>Панель аналитики</h1>
-      <p class="lead">Сюда прилетают события с других компьютеров: кто запустил игру, на каком устройстве играет, сколько набирает очков и где чаще всего падает.</p>
+      <p class="lead">Сюда прилетают обезличенные события: версия игры, устройство в общих чертах, язык, счёт и причины падений. IP-адреса, геолокация и fingerprint устройства не собираются.</p>
     </div>
     <div class="hero-side">
       <div class="status" id="status" data-state="wait" role="status" aria-live="polite">
@@ -319,7 +319,7 @@
   <section class="charts" aria-label="Графики">
     <article class="card"><h2>Распределение результатов</h2><p class="card-sub">Сколько попыток закончилось с каждым счётом</p><div id="scoreChart"></div></article>
     <article class="card"><h2>Причины падений</h2><p class="card-sub">Во что чаще всего врезается кирпич</p><div id="causeChart"></div></article>
-    <article class="card"><h2>Часовые пояса игроков</h2><p class="card-sub">По настройкам устройства — примерное представление, откуда игроки</p><div id="tzChart"></div></article>
+    <article class="card"><h2>Языки игроков</h2><p class="card-sub">По языку, который сообщает браузер; без геолокации</p><div id="langChart"></div></article>
     <article class="card"><h2>Активность за 7 дней</h2><p class="card-sub">События по дням (местное время вашего компьютера)</p><div id="daysChart"></div></article>
   </section>
 
@@ -346,6 +346,7 @@
   </details>
 
   <p class="footer" id="footer">Данные хранятся только на этом компьютере в <code>analytics/data/events.jsonl</code>. Обновление каждые 2,5 секунды.</p>
+  <p class="footer"><a href="/privacy/">Политика данных</a> · <a href="/accessibility/">Доступность</a></p>
 </div>
 
 <script src="/icons.js"></script>
@@ -448,35 +449,16 @@
     return '<svg class="ico" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
   }
   function chip(iconHtml, tone, extra) { return '<span class="icon-chip ' + (extra || '') + ' ' + (tone || 'chip-gray') + '">' + iconHtml + '</span>'; }
-  function flagImg(code) {
-    if (!/^[A-Za-z]{2}$/.test(code || '')) return '';
-    return '<span class="flag-code">' + esc(code.toUpperCase()) + '</span>';
-  }
   function osInfo(pr) {
-    const ua = pr.userAgent || '';
-    const hints = pr.clientHints || {};
-    let name = pr.os || 'ОС не определена', icon = 'globe', tone = 'chip-gray', ver = '';
-    if (/Windows/.test(name)) {
-      icon = 'windows'; tone = 'chip-blue';
-      const pv = String(hints.platformVersion || '');
-      const major = parseInt(pv, 10);
-      if (major >= 13) name = 'Windows 11';
-      else if (major > 0) name = 'Windows 10';
-      else name = pr.os || 'Windows';
-      ver = pv ? 'сборка платформы ' + pv : '';
-    } else if (/Android/.test(name)) {
-      icon = 'android'; tone = 'chip-green';
-      const m = ua.match(/Android\s+([\d.]+)/); ver = m ? 'Android ' + m[1] : '';
-    } else if (/iOS/.test(name)) {
-      icon = 'apple'; tone = 'chip-gray';
-      const m = ua.match(/OS (\d+[_\d]*) like Mac/); ver = m ? 'iOS ' + m[1].replace(/_/g, '.') : '';
-    } else if (/macOS/.test(name)) {
-      icon = 'apple'; tone = 'chip-gray';
-      const m = ua.match(/Mac OS X ([\d_]+)/); ver = m ? 'macOS ' + m[1].replace(/_/g, '.') : '';
-    } else if (/Ubuntu/.test(ua)) { icon = 'ubuntu'; tone = 'chip-coral'; name = 'Ubuntu Linux'; }
+    const name = pr.os || 'ОС не определена';
+    let icon = 'globe', tone = 'chip-gray';
+    if (/Windows/.test(name)) { icon = 'windows'; tone = 'chip-blue'; }
+    else if (/Android/.test(name)) { icon = 'android'; tone = 'chip-green'; }
+    else if (/iOS|macOS/.test(name)) { icon = 'apple'; tone = 'chip-gray'; }
+    else if (/Ubuntu/.test(name)) { icon = 'ubuntu'; tone = 'chip-coral'; }
     else if (/Linux/.test(name)) { icon = 'linux'; tone = 'chip-gold'; }
-    else if (/ChromeOS/.test(ua)) { icon = 'chrome'; tone = 'chip-gold'; name = 'ChromeOS'; }
-    return { name, icon, tone, ver };
+    else if (/ChromeOS/.test(name)) { icon = 'chrome'; tone = 'chip-gold'; }
+    return { name, icon, tone, ver: '' };
   }
   function browserInfo(pr) {
     const s = (pr.browser || '') + ' ' + (pr.shell || '');
@@ -488,37 +470,9 @@
     else if (/Safari/.test(s)) { icon = 'apple'; tone = 'chip-gray'; }
     return { label: pr.browser || 'Браузер не определён', icon, tone };
   }
-  function gpuInfo(pr) {
-    const g = pr.gpu || {}, wg = pr.webgpu || {};
-    const raw = String(g.renderer || '');
-    const web = [wg.vendor, wg.architecture].filter(Boolean).join(' ');
-    let text = '';
-    if (raw) {
-      // Пример: "ANGLE (Intel, Intel(R) HD Graphics 520 (0x00001916) Direct3D11 vs_5_0 ps_5_0, D3D11)"
-      const inner = raw.replace(/^ANGLE\s*\(/i, '').replace(/\)\s*$/, '');
-      const comma = inner.indexOf(',');
-      const vendor = comma >= 0 ? inner.slice(0, comma).trim() : '';
-      let device = comma >= 0 ? inner.slice(comma + 1).trim() : inner.trim();
-      const cut = device.search(/\s+(?:\(0x[0-9a-f]+\)\s*)?(?:Direct3D|OpenGL|Vulkan|Metal|D3D\d+)/i);
-      if (cut > 0) device = device.slice(0, cut).trim();
-      device = device.replace(/\s*\(0x[0-9a-f]+\)\s*$/i, '').replace(/\s*\([^)]*\)\s*$/, '').trim();
-      text = (device || inner.split(',')[0].trim()) + (vendor ? ' · ' + vendor : '');
-      if (web && web.split(' ')[0] && !new RegExp(web.split(' ')[0], 'i').test(text)) text += ' · WebGPU ' + web;
-    } else if (web) text = 'WebGPU ' + web;
-    else if (wg.description) text = wg.description;
-    const probe = (raw + ' ' + (g.vendor || '') + ' ' + (wg.vendor || '')).toLowerCase();
-    let brand = null, tone = 'chip-lilac', icon = 'gpu';
-    if (/nvidia/.test(probe)) { brand = 'nvidia'; tone = 'chip-green'; }
-    else if (/amd|advanced micro devices|radeon|\bati\b/.test(probe)) { brand = 'amd'; tone = 'chip-coral'; }
-    else if (/intel/.test(probe)) { brand = 'intel'; tone = 'chip-blue'; }
-    else if (/apple/.test(probe)) { brand = 'apple'; tone = 'chip-gray'; }
-    if (!text) text = 'Видеокарта не определена';
-    return { text, brand, tone, icon };
-  }
   function deviceKindOf(pr) {
     if (pr.deviceKind) return pr.deviceKind;
-    if (pr.mobile || pr.touch) return 'Мобильное устройство';
-    if (pr.battery) return 'Ноутбук';
+    if (pr.mobile) return 'Мобильное устройство';
     return 'Компьютер';
   }
   function deviceIconFor(kind) {
@@ -527,15 +481,6 @@
     if (/Планшет/i.test(kind)) return 'tablet';
     return 'monitor';
   }
-  function gpuIconHtml(gpu) { return gpu.brand ? brandIcon(gpu.brand, 17) : lineIcon('gpu', 17); }
-  function fmtUtcOffset(min) {
-    if (min === null || min === undefined || !Number.isFinite(Number(min))) return '';
-    const east = -Number(min);
-    const sign = east >= 0 ? '+' : '-';
-    const abs = Math.abs(east);
-    return 'UTC' + sign + String(Math.floor(abs / 60)).padStart(2, '0') + ':' + String(abs % 60).padStart(2, '0');
-  }
-
   function emptyBox(text) { return '<div class="empty">' + esc(text) + '</div>'; }
 
   function barList(items, total, emptyText) {
@@ -555,7 +500,7 @@
     const scores = [];
     const attempts = [];
     const byDay = new Map();
-    const tzCount = new Map();
+    const langCount = new Map();
     let launches = 0, finishes = 0;
 
     const list = events.slice().sort((a, b) => a.ts - b.ts);
@@ -564,7 +509,7 @@
       const id = ev.install || 'unknown';
       let p = players.get(id);
       if (!p) {
-        p = { id, firstTs: ev.ts, lastTs: ev.ts, launches: 0, started: 0, finished: 0, scores: [], best: null, profile: null, net: null, sessions: new Set(), events: 0, lastEvent: ev.name };
+        p = { id, firstTs: ev.ts, lastTs: ev.ts, launches: 0, started: 0, finished: 0, scores: [], best: null, profile: null, sessions: new Set(), events: 0, lastEvent: ev.name };
         players.set(id, p);
       }
       p.events++;
@@ -582,12 +527,6 @@
         launches++;
         p.launches++;
         p.profile = props;
-        if (ev.net) p.net = ev.net;
-        if (props.net && props.net.ip) {
-          // Игра сама сообщает публичный IP и примерную географию (через ipwho.is) —
-          // это полезнее, чем локальный адрес, который видит сервер в своей сети.
-          p.net = Object.assign({}, ev.net || {}, props.net);
-        }
         const fs = Date.parse(props.firstSeenAt);
         if (Number.isFinite(fs)) p.firstTs = Math.min(p.firstTs, fs);
       } else if (ev.name === 'game_start') {
@@ -625,10 +564,10 @@
       });
     }).sort((a, b) => b.lastTs - a.lastTs);
 
-    // Часовые пояса считаем по уникальным игрокам (последний профиль), а не по числу запусков.
+    // Язык считаем по уникальным игрокам (последний профиль), а не по числу запусков.
     for (const p of playerList) {
-      const tz = p.profile && p.profile.timezone ? String(p.profile.timezone).slice(0, 60) : '';
-      if (tz) tzCount.set(tz, (tzCount.get(tz) || 0) + 1);
+      const lang = p.profile ? String(p.profile.language || p.profile.locale || '').slice(0, 40) : '';
+      if (lang) langCount.set(lang, (langCount.get(lang) || 0) + 1);
     }
 
     const activeCount = playerList.filter((p) => p.active).length;
@@ -638,7 +577,7 @@
     const durations = attempts.map((a) => a.durationMs).filter((d) => d !== null && d >= 0);
     const avgDuration = durations.length ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
 
-    return { players: playerList, scores, attempts, byDay, tzCount, launches, finishes, activeCount, new24, avgScore, bestScore, avgDuration, durationsCount: durations.length };
+    return { players: playerList, scores, attempts, byDay, langCount, launches, finishes, activeCount, new24, avgScore, bestScore, avgDuration, durationsCount: durations.length };
   }
 
   /* ---------- Отрисовка ---------- */
@@ -691,9 +630,9 @@
     });
     $('causeChart').innerHTML = barList(causeItems, a.attempts.length, 'Пока никто не падал');
 
-    // Часовые пояса.
-    const tzItems = Array.from(a.tzCount.entries()).map(([label, count]) => ({ label, count, tone: 'sky' })).sort((x, y) => y.count - x.count);
-    $('tzChart').innerHTML = barList(tzItems, a.players.length, 'Появятся после первого запуска игры');
+    // Языки.
+    const langItems = Array.from(a.langCount.entries()).map(([label, count]) => ({ label, count, tone: 'sky' })).sort((x, y) => y.count - x.count);
+    $('langChart').innerHTML = barList(langItems, a.players.length, 'Появятся после первого запуска игры');
 
     // 7 дней.
     const days = [];
@@ -715,51 +654,33 @@
   let lastPlayers = [];
   function renderPlayers(a) {
     lastPlayers = a.players;
-    $('playersSub').textContent = 'Устройств: ' + fmtInt(a.players.length) + ' · одно устройство = один анонимный идентификатор · нажмите «Подробнее», чтобы увидеть всю карточку';
+    $('playersSub').textContent = 'Игроков: ' + fmtInt(a.players.length) + ' · обезличенный идентификатор устройства · нажмите «Подробнее», чтобы увидеть карточку';
     if (!a.players.length) { $('playersWrap').innerHTML = emptyBox('Пока ни один игрок не запускал игру'); return; }
     const rows = a.players.map((p) => {
       const pr = p.profile || {};
-      const os = osInfo(pr), br = browserInfo(pr), gpu = gpuInfo(pr);
+      const os = osInfo(pr), br = browserInfo(pr);
       const kind = deviceKindOf(pr);
-      const net = p.net || {};
       const idShort = String(p.id).replace(/^p-/, '').slice(0, 8);
       const badge = p.active ? '<span class="badge online">онлайн</span>' : ((Date.now() - p.firstTs) < 24 * 3600 * 1000 ? '<span class="badge new">новый</span>' : '<span class="badge off">офлайн</span>');
-      const geo = [net.city, net.region, net.country].filter(Boolean).join(', ');
-      const provider = [net.isp || net.org, net.asn ? 'AS' + net.asn : ''].filter(Boolean).join(' · ');
-      const cookieCell = pr.cookies
-        ? '<span class="cookie-pill ' + (pr.cookies.firstPartyWritten ? 'ok' : 'no') + '">' + lineIcon('shieldCheck', 13) + ' ' + (pr.cookies.firstPartyWritten ? 'наша cookie есть' : 'cookie не записалась') + '</span>' +
-          '<span class="cell-sub">' + esc((pr.cookies.names || []).length) + ' свои · ' + esc(pr.cookies.maxAgeDays || 0) + ' дн.' + (pr.cookies.secure ? ' · Secure' : '') + '</span>'
-        : '<span class="cookie-pill no">' + lineIcon('shieldCheck', 13) + ' нет данных</span><span class="cell-sub">у игрока старый exe</span>';
-      const netHtml = net.ip
-        ? '<span class="cell-main"><span class="mono">' + esc(net.ip) + '</span>' + (net.ipType ? ' <small>' + esc(net.ipType) + '</small>' : '') + '</span>' +
-          '<span class="cell-sub">' + flagImg(net.countryCode) + esc(geo || 'геолокация не определена') + '</span>' +
-          (provider ? '<span class="cell-sub">' + esc(provider) + '</span>' : '')
-        : '<span class="cell-sub">нет данных о сети</span>';
       const deviceHtml = (pr.os || pr.browser)
-        ? '<div class="device-line">' + chip(brandIcon(os.icon, 20), os.tone) + '<div><span class="cell-main">' + esc(os.name) + (pr.arch ? ' <small>' + esc(pr.arch) + '</small>' : '') + '</span>' +
-            '<span class="cell-sub">' + lineIcon(deviceIconFor(kind), 12) + ' ' + esc(kind) + [pr.cores ? pr.cores + ' ядер' : '', pr.memoryGb ? pr.memoryGb + ' ГБ ОЗУ' : ''].filter(Boolean).map((v) => ' · ' + esc(v)).join('') + (os.ver ? ' · ' + esc(os.ver) : '') + '</span></div></div>' +
-          '<div class="device-line">' + chip(brandIcon(br.icon, 17), br.tone, 'small') + '<div><span class="cell-main">' + esc(br.label) + '</span>' + (pr.shell ? '<span class="cell-sub">оболочка: ' + esc(pr.shell) + '</span>' : '') + '</div></div>' +
-          '<div class="device-line">' + chip(gpuIconHtml(gpu), gpu.tone, 'small') + '<div><span class="cell-sub">' + esc(gpu.text) + '</span></div></div>'
+        ? '<div class="device-line">' + chip(brandIcon(os.icon, 20), os.tone) + '<div><span class="cell-main">' + esc(os.name) + '</span>' +
+            '<span class="cell-sub">' + lineIcon(deviceIconFor(kind), 12) + ' ' + esc(kind) + '</span></div></div>' +
+          '<div class="device-line">' + chip(brandIcon(br.icon, 17), br.tone, 'small') + '<div><span class="cell-main">' + esc(br.label) + '</span>' + (pr.shell ? '<span class="cell-sub">оболочка: ' + esc(pr.shell) + '</span>' : '') + '</div></div>'
         : '<span class="cell-sub">профиль не передан</span>';
-      const screen = pr.screen
-        ? '<span class="cell-main">' + esc(pr.screen) + (pr.pixelRatio && pr.pixelRatio !== 1 ? ' · ×' + esc(pr.pixelRatio) : '') + '</span>' +
-          '<span class="cell-sub">' + esc([pr.window ? 'окно ' + pr.window : '', pr.colorDepth ? pr.colorDepth + ' бит' : '', pr.orientation === 'landscape-primary' ? 'альбомная' : (pr.orientation === 'portrait-primary' ? 'портретная' : '')].filter(Boolean).join(' · ')) + '</span>'
-        : '—';
+      const language = pr.language || pr.locale || '—';
       const activity = '<span class="cell-main" title="' + esc(fmtLocal(p.lastTs)) + '">' + esc(ago(p.lastTs)) + '</span>' +
         '<span class="cell-sub">заходов: ' + fmtInt(p.launches) + ' · попыток: ' + fmtInt(p.started) + '</span>' +
         '<span class="cell-sub">лучший: ' + (p.best === null ? '—' : fmtInt(p.best)) + ' · средний: ' + (p.avg === null ? '—' : fmtDec(p.avg, 1)) + '</span>';
       return '<tr>' +
-        '<td class="player-cell"><span class="player-id"><span class="mono" title="' + esc(p.id) + '">#' + esc(idShort) + '</span>' + badge + '</span><span class="cell-sub">первый запуск ' + esc(fmtLocal(p.firstTs)) + '</span><span class="cell-sub">' + esc(p.language || pr.language || '') + (pr.timezone ? ' · ' + esc(pr.timezone) : '') + '</span></td>' +
+        '<td class="player-cell"><span class="player-id"><span class="mono" title="' + esc(p.id) + '">#' + esc(idShort) + '</span>' + badge + '</span><span class="cell-sub">первый запуск ' + esc(fmtLocal(p.firstTs)) + '</span></td>' +
         '<td class="device-cell">' + deviceHtml + '</td>' +
-        '<td class="net-cell">' + netHtml + '</td>' +
-        '<td>' + screen + '</td>' +
-        '<td class="cookie-cell">' + cookieCell + '</td>' +
+        '<td>' + esc(language) + '</td>' +
         '<td>' + activity + '</td>' +
         '<td><button type="button" class="btn-link ghost btn-small" data-player="' + esc(p.id) + '">Подробнее</button></td>' +
       '</tr>';
     }).join('');
     $('playersWrap').innerHTML = '<div class="table-wrap"><table><thead><tr>' +
-      '<th>Игрок</th><th>Компьютер и видеокарта</th><th>Сеть и местоположение</th><th>Экран</th><th>Cookie игры</th><th>Активность</th><th></th>' +
+      '<th>Игрок</th><th>Устройство</th><th>Язык</th><th>Активность</th><th></th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -779,82 +700,22 @@
   function openPlayerModal(id) {
     const p = lastPlayers.find((x) => x.id === id);
     if (!p) return;
-    const pr = p.profile || {}, hints = pr.clientHints || {}, net = p.net || {}, gpu = pr.gpu || {}, wg = pr.webgpu || {}, bat = pr.battery || null, conn = pr.connection || {};
-    const os = osInfo(pr), br = browserInfo(pr), gpuD = gpuInfo(pr), kind = deviceKindOf(pr);
+    const pr = p.profile || {};
+    const os = osInfo(pr), br = browserInfo(pr), kind = deviceKindOf(pr);
     const idShort = String(p.id).replace(/^p-/, '').slice(0, 8);
     const badge = p.active ? '<span class="badge online">онлайн</span>' : '<span class="badge off">офлайн</span>';
-    const geo = [net.city, net.region, net.country].filter(Boolean).join(', ');
-    let coords = '';
-    if (Number.isFinite(Number(net.latitude)) && Number.isFinite(Number(net.longitude)) && net.latitude !== null && net.longitude !== null) {
-      const la = Number(net.latitude).toFixed(4), lo = Number(net.longitude).toFixed(4);
-      coords = '<a href="https://www.openstreetmap.org/?mlat=' + la + '&mlon=' + lo + '#map=11/' + la + '/' + lo + '" target="_blank" rel="noopener noreferrer">' + la + ', ' + lo + ' ↗ открыть на карте</a>';
-    }
-    const netRows = [
-      kvText('IP-адрес', net.ip ? net.ip + (net.ipType ? ' (' + net.ipType + ')' : '') : ''),
-      kvText('Страна', net.country ? net.country + (net.countryCode ? ' · ' + net.countryCode : '') : ''),
-      kvText('Регион', [net.region, net.regionCode ? 'код ' + net.regionCode : ''].filter(Boolean).join(' · ')),
-      kvText('Город', net.city),
-      kvText('Почтовый индекс', net.postal),
-      kvHtml('Координаты', coords),
-      kvText('Провайдер (ISP)', net.isp),
-      kvText('Организация', net.org && net.org !== net.isp ? net.org : ''),
-      kvText('ASN', net.asn ? 'AS' + net.asn : ''),
-      kvText('Домен провайдера', net.domain),
-      kvText('Тип сети', net.netType),
-      kvText('Континент', [net.continent, net.continentCode ? '(' + net.continentCode + ')' : ''].filter(Boolean).join(' ')),
-      kvText('Столица страны', net.capital),
-      kvText('Телефонный код', net.callingCode ? '+' + net.callingCode : ''),
-      kvText('Качество соединения', conn.effectiveType ? conn.effectiveType + (conn.downlinkMbps !== null && conn.downlinkMbps !== undefined ? ' · ~' + conn.downlinkMbps + ' Мбит/с' : '') + (conn.rttMs !== null && conn.rttMs !== undefined ? ' · задержка ' + conn.rttMs + ' мс' : '') + (conn.saveData ? ' · экономия трафика' : '') : '')
-    ].join('');
-    const sysRows = [
-      kvText('Операционная система', os.name + (os.ver ? ' · ' + os.ver : '')),
-      kvText('Определение по UA', pr.os),
-      kvText('Платформа', [pr.platform, hints.platform].filter((v, i, a) => v && a.indexOf(v) === i).join(' · ')),
-      kvText('Версия платформы (UA-CH)', hints.platformVersion),
-      kvText('Архитектура', [pr.arch, hints.architecture, hints.bitness ? hints.bitness + '-бит' : ''].filter((v, i, a) => v && a.indexOf(v) === i).join(' · ')),
+    const firstSeen = Date.parse(pr.firstSeenAt);
+    const profileRows = [
+      kvText('Операционная система', os.name),
+      kvText('Браузер', pr.browser),
+      kvText('Оболочка', pr.shell),
       kvText('Тип устройства', kind),
-      kvText('Модель', hints.model),
-      kvText('Форм-фактор', (hints.formFactors || []).join(', ')),
-      kvText('Ядра процессора', pr.cores ? pr.cores : ''),
-      kvText('Оперативная память', pr.memoryGb ? pr.memoryGb + ' ГБ (оценка браузера)' : ''),
-      kvText('Батарея', bat ? bat.levelPercent + '%' + (bat.charging ? ' · заряжается' : ' · от батареи') + (bat.charging && bat.chargingTimeSec !== null ? ' · до полной ≈ ' + Math.round(bat.chargingTimeSec / 60) + ' мин' : '') + (!bat.charging && bat.dischargingTimeSec !== null ? ' · осталось ≈ ' + Math.round(bat.dischargingTimeSec / 60) + ' мин' : '') : ''),
-      kvText('WebGPU', [wg.vendor, wg.architecture, wg.device, wg.description].filter(Boolean).join(' · ')),
-      kvText('Cookies включены', pr.cookieEnabled === undefined ? '' : (pr.cookieEnabled ? 'да' : 'нет')),
-      kvText('Do Not Track', pr.doNotTrack ? String(pr.doNotTrack) : ''),
-      kvText('Признак автоматизации (webdriver)', pr.webdriver === undefined ? '' : (pr.webdriver ? 'да' : 'нет'))
-    ].join('');
-    const gpuRows = [
-      kvText('Видеокарта', gpuD.text),
-      kvText('WebGL vendor', gpu.vendor),
-      kvText('WebGL renderer', gpu.renderer),
-      kvText('Версия WebGL', gpu.version),
-      kvText('Язык шейдеров', gpu.shadingLanguage),
-      kvText('Макс. размер текстуры', gpu.maxTextureSize),
-      kvText('WebGPU', [wg.vendor, wg.architecture, wg.description].filter(Boolean).join(' · '))
-    ].join('');
-    const brRows = [
-      kvText('Браузер / оболочка', (pr.browser || '—') + (pr.shell ? ' · ' + pr.shell : '')),
-      kvText('Бренды (UA-CH)', (hints.brands || []).join(' · ')),
-      kvText('Полные версии', (hints.fullVersionList || []).join(' · ')),
-      kvText('Версия движка', hints.uaFullVersion),
-      kvText('User-Agent', pr.userAgent)
-    ].join('');
-    const screenRows = [
-      kvText('Экран', pr.screen ? pr.screen + (pr.pixelRatio ? ' · масштаб ×' + pr.pixelRatio : '') : ''),
-      kvText('Доступная область', pr.screenAvailable),
-      kvText('Окно игры/браузера', pr.window),
-      kvText('Глубина цвета', [pr.colorDepth ? pr.colorDepth + ' бит' : '', pr.pixelDepth && pr.pixelDepth !== pr.colorDepth ? 'пиксель ' + pr.pixelDepth + ' бит' : ''].filter(Boolean).join(' · ')),
-      kvText('Ориентация', pr.orientation === 'landscape-primary' ? 'альбомная' : (pr.orientation === 'portrait-primary' ? 'портретная' : pr.orientation)),
-      kvText('Сенсорный ввод', pr.touch === undefined ? '' : (pr.touch ? 'да' : 'нет')),
-      kvText('Указатель', pr.pointerCoarse === undefined ? '' : (pr.pointerCoarse ? 'грубый (палец)' : 'точный (мышь/стилус)') + (pr.hover ? ' · наведение есть' : ' · наведения нет')),
-      kvText('Анимации', pr.reducedMotion === undefined ? '' : (pr.reducedMotion ? 'уменьшены в системе' : 'обычные'))
-    ].join('');
-    const localeRows = [
-      kvText('Основной язык', pr.language),
-      kvText('Языки системы', (pr.languages || []).join(', ')),
+      kvText('Язык', pr.language),
       kvText('Локаль', pr.locale),
-      kvText('Часовой пояс', pr.timezone ? pr.timezone + (pr.timezoneOffsetMin !== undefined ? ' · ' + fmtUtcOffset(pr.timezoneOffsetMin) : '') : ''),
-      kvText('Смещение UTC', pr.timezoneOffsetMin !== undefined ? fmtUtcOffset(pr.timezoneOffsetMin) : '')
+      kvText('Уменьшение анимации', pr.reducedMotion === undefined ? '' : (pr.reducedMotion ? 'включено' : 'выключено')),
+      kvText('Мобильное устройство', pr.mobile === undefined ? '' : (pr.mobile ? 'да' : 'нет')),
+      kvText('Первый запуск по данным клиента', Number.isFinite(firstSeen) ? fmtLocal(firstSeen) : ''),
+      kvText('Источник', pr.installSource)
     ].join('');
     const gameRows = [
       kvText('Заходов в игру', fmtInt(p.launches)),
@@ -867,34 +728,16 @@
       kvText('Последняя активность', fmtLocal(p.lastTs) + ' (' + ago(p.lastTs) + ')'),
       kvText('Последнее событие', eventLabel(p.lastEvent))
     ].join('');
-    const ck = pr.cookies || {};
-    const cookieRows = [
-      kvText('Cookies разрешены браузером', ck.enabled === undefined ? '' : (ck.enabled ? 'да' : 'нет')),
-      kvText('Наша cookie игрока', ck.firstPartyWritten ? 'записана и прочитана обратно' : 'не сохранилась (браузер или режим блокирует cookie)'),
-      kvText('Имя нашей cookie', ck.firstPartyName || 'kirpich_player_id'),
-      kvText('Значение нашей cookie', ck.firstPartyValue ? '#' + idShort + ' (тот же анонимный ID игрока)' : ''),
-      kvText('Вторая наша cookie', ck.firstSeenWritten ? (ck.firstSeenName || 'kirpich_first_seen') + ' — время первого запуска' : ''),
-      kvText('Атрибуты нашей cookie', ck.firstPartyWritten ? ['Path=/', 'SameSite=' + (ck.sameSite || 'Lax'), ck.maxAgeDays ? 'Max-Age=' + (ck.maxAgeDays * 86400) + ' (' + ck.maxAgeDays + ' дн.)' : '', ck.secure ? 'Secure' : 'без Secure (файл/http)'].filter(Boolean).join(' · ') : ''),
-      kvText('Cookie этого сайта, видимые игре', (ck.names || []).length ? ck.names.join(', ') : 'нет'),
-      kvText('Cookie Store API', ck.cookieStoreApi === undefined ? '' : (ck.cookieStoreApi ? 'доступен' : 'не поддерживается'))
-    ].join('');
     $('modalBody').innerHTML =
       '<div class="profile-head"><div class="profile-avatar">' + lineIcon(deviceIconFor(kind), 32) + '</div><div>' +
         '<h2 id="modalTitle">' + esc(kind) + ' · <span class="mono">#' + esc(idShort) + '</span></h2>' +
-        '<div class="cell-sub">' + esc(os.name) + ' · ' + esc(br.label) + ' · ' + esc(gpuD.text) + '</div>' +
-        '<div class="profile-badges">' + badge + (net.ip ? '<span class="badge off">' + flagImg(net.countryCode) + esc(net.ip) + '</span>' : '') + (geo ? '<span class="badge off">' + esc(geo) + '</span>' : '') + (pr.shell ? '<span class="badge new">' + esc(pr.shell) + '</span>' : '') + '</div>' +
+        '<div class="cell-sub">' + esc(os.name) + ' · ' + esc(br.label) + '</div>' +
+        '<div class="profile-badges">' + badge + (pr.shell ? '<span class="badge new">' + esc(pr.shell) + '</span>' : '') + '</div>' +
       '</div></div>' +
       '<div class="profile-grid">' +
-        profileSection('wifi', 'Сеть и местоположение', netRows) +
-        profileSection('shieldCheck', 'Куки и идентификаторы', cookieRows) +
-        profileSection('cpu', 'Компьютер и система', sysRows) +
-        profileSection('gpu', 'Видеокарта и графика', gpuRows) +
-        profileSection('appWindow', 'Браузер и оболочка', brRows) +
-        profileSection('monitor', 'Экран и ввод', screenRows) +
-        profileSection('globe', 'Язык и время', localeRows) +
+        profileSection('appWindow', 'Устройство и язык', profileRows) +
         profileSection('gauge', 'Игровая статистика', gameRows) +
-      '</div>' +
-      '<details class="profile-raw"><summary>Все сырые данные профиля (JSON)</summary><pre>' + esc(JSON.stringify(pr, null, 2)) + '</pre></details>';
+      '</div>';
     $('playerModal').classList.remove('is-hidden');
     document.body.style.overflow = 'hidden';
     try { $('modalClose').focus(); } catch (e) { /* ignore */ }
@@ -935,7 +778,7 @@
   function eventDetails(ev) {
     const p = ev.props || {};
     switch (ev.name) {
-      case 'app_open': return [p.os, p.browser, p.screen, p.language, p.timezone].filter(Boolean).join(' · ');
+      case 'app_open': return [p.os, p.browser, p.shell, p.language, p.locale, p.deviceKind].filter(Boolean).join(' · ');
       case 'game_start': return 'попытка №' + (p.attempt ?? '?') + (p.restart ? ' · после рестарта' : '');
       case 'game_over': return 'очки: ' + (p.score ?? '?') + ' · ' + causeInfo(p.cause).label + (p.flaps !== undefined ? ' · взмахов: ' + p.flaps : '') + (p.durationMs !== undefined ? ' · ' + fmtDuration(Number(p.durationMs)) : '');
       case 'pause': return 'на паузе при счёте ' + (p.score ?? '?') + (p.auto ? ' · автоматически' : '');

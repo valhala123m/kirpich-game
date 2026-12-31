@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191533">
+  <title>Доступность — Кирпич, который научился летать</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #191533; color: #fff3d6; font: 17px/1.65 "Segoe UI", Arial, sans-serif; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 20px 56px; }
+    h1 { margin: 0 0 6px; font-size: clamp(28px, 5vw, 42px); line-height: 1.12; color: #ffd166; }
+    h2 { margin: 34px 0 10px; font-size: 22px; color: #ffe4a8; }
+    p, li { overflow-wrap: anywhere; }
+    .meta { margin: 0 0 24px; color: #cfc8e8; font-size: 14px; }
+    a { color: #ffe08a; }
+    a:focus-visible { outline: 3px solid #fff3d6; outline-offset: 3px; border-radius: 4px; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0 0 26px; }
+    .card { padding: 18px 20px; border: 1px solid rgba(255, 243, 214, .22); border-radius: 16px; background: rgba(12, 9, 30, .35); }
+    .card.warn { border-color: #e0b36a; background: rgba(224, 179, 106, .1); }
+    ul { padding-left: 22px; }
+    footer { margin-top: 38px; padding-top: 18px; border-top: 1px solid rgba(255, 243, 214, .18); color: #cfc8e8; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <nav aria-label="Навигация">
+    <a href="/play/">← Играть</a>
+    <a href="/privacy/">Политика данных</a>
+  </nav>
+  <h1>Доступность игры</h1>
+  <p class="meta">Редакция 1.7.1 · дата обновления: 31.12.2026</p>
+
+  <div class="card warn">
+    <strong>Честно о главном ограничении.</strong> «Кирпич» — визуальная аркадная игра. Сейчас она <strong>не является полностью доступной для незрячих игроков</strong>: препятствия и их положение на canvas не передаются скринридеру, поэтому пройти полёт без зрения нельзя. Мы не заявляем полное соответствие WCAG 2.2 AA.
+  </div>
+
+  <h2>Что уже сделано</h2>
+  <ul>
+    <li>Подтверждённые автоматические нарушения axe-core исправлены: в 13 состояниях desktop/mobile — 0 violations (это не равно полной сертификации WCAG).</li>
+    <li>Меню, мастерская, достижения, пауза и экран поражения доступны с клавиатуры; фокус видим, диалоги удерживают его внутри и возвращают обратно.</li>
+    <li>Вкладки мастерской получили полную связку ARIA Tabs: <code>aria-controls</code>, <code>aria-labelledby</code>, roving tabindex и управление стрелками, Home/End.</li>
+    <li>Для скринридеров добавлены live-регионы: старт, счёт, пауза, продолжение и итог полёта озвучиваются.</li>
+    <li>Масштабирование страницы разрешено; контраст подтверждённых текстовых токенов поднят до AA; <code>prefers-reduced-motion</code> учитывается.</li>
+    <li>Звук запускается только после жеста пользователя; есть выключатель звука.</li>
+  </ul>
+
+  <h2>Известные барьеры</h2>
+  <ul>
+    <li>Canvas-полёт нельзя пройти без зрения: препятствия и их положение не озвучиваются.</li>
+    <li>Часть служебных подписей на мобильном остаётся мелкой (10–11 px).</li>
+    <li>На смартфоне для полёта нужна портретная ориентация; landscape показывает подсказку повернуть телефон.</li>
+    <li>Часть контрастных проверок на градиентах и псевдоэлементах остаётся ручной: axe помечает их как <code>incomplete</code>.</li>
+    <li>Проверка проводилась в Chrome/WebView2 и мобильной эмуляции; реальные iPhone/Safari, Android Chrome и Firefox ещё требуют отдельного прогона.</li>
+  </ul>
+
+  <h2>Управление</h2>
+  <ul>
+    <li><strong>Пробел, ↑, W, Enter или клик/тап</strong> — взмах верёвочками.</li>
+    <li><strong>P</strong> или <strong>Esc</strong> в полёте — пауза/продолжить.</li>
+    <li><strong>M</strong> — звук вкл/выкл.</li>
+    <li><strong>Tab / Shift+Tab</strong> — переход по элементам; <strong>Esc</strong> закрывает мастерскую, достижения и возвращает в меню.</li>
+  </ul>
+
+  <h2>Сообщить о барьере</h2>
+  <p>Если вы столкнулись с проблемой доступности, напишите на <a href="mailto:volnov@prankota.com">volnov@prankota.com</a> с темой «Kirpich accessibility». Опишите устройство, браузер, что вы делали и что не получилось. Мы постараемся ответить в течение 5 рабочих дней и учитывать сообщение в следующих обновлениях.</p>
+
+  <footer>
+    <p><a href="/play/">Играть</a> · <a href="/privacy/">Политика данных</a> · <a href="mailto:volnov@prankota.com">volnov@prankota.com</a></p>
+  </footer>
+</main>
+</body>
+</html>

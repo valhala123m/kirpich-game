@@ -284,6 +284,41 @@ button { font: inherit; }
 .link-btn:hover { color: #fff6df; }
 .link-btn:focus-visible { outline: 2px solid #ffe4a8; outline-offset: 2px; border-radius: 3px; }
 
+.privacy-card {
+  width: min(100%, 28em);
+  max-height: calc(100% - 0.3em);
+  overflow-y: auto;
+  text-align: left;
+}
+.privacy-card h2 {
+  padding: 0 1.6em 0 0;
+  white-space: normal;
+  font-size: 1.25em;
+  line-height: 1.15;
+}
+.privacy-copy {
+  margin-top: 0.35em;
+  color: var(--ink);
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.42;
+}
+.privacy-copy p { margin: 0 0 0.62em; }
+.privacy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 0.6em;
+  margin: 0.55em 0 0.35em;
+  font-size: 0.82em;
+  font-weight: 700;
+}
+.privacy-links a {
+  position: relative;
+  color: #6b3b14;
+  text-underline-offset: 0.15em;
+}
+.privacy-links a:focus-visible { outline: 0.16em solid var(--ink); outline-offset: 0.12em; border-radius: 0.25em; }
+
 .build-line {
   margin-top: -0.3em;
   font-size: 0.6em;
@@ -1289,6 +1324,7 @@ button { font: inherit; }
   .chip-btn { font-size: 12px; }
   .best-line { font-size: 12px; }
   .privacy-line, .privacy-line .link-btn { font-size: 10.5px; }
+  .privacy-copy, .privacy-links { font-size: 12px; }
   .build-line { font-size: 10px; }
   .kicker { font-size: 10px; }
 

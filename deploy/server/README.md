@@ -11,7 +11,7 @@
 Работает 24/7 без домашнего компьютера; nginx и проект swich не затронуты.
 
 С версии игры 1.1 на этом же домене опубликована **публичная браузерная игра**
-(актуальная версия — 1.7.0: приватность аналитики по opt-in без IP/геолокации, CSP/HSTS/COOP/CORP на `/play/` и в админке, rate limit для `/collect`, WCAG-исправления; мастерская, музыка и возврат в меню сохранены):
+(актуальная версия — 1.7.1: приватность аналитики по opt-in без IP/геолокации, CSP/HSTS/COOP/CORP на `/play/` и в админке, rate limit для `/collect`, обезличенный архив и retention 90 дней, политика/доступность; мастерская, музыка и возврат в меню сохранены):
 https://kirpich.zakenl2valakas.xyz/play/ — она доступна без пароля, в отличие от
 панели на `/`. Файлы игры лежат в `/opt/kirpich-analytics/game/`.
 
@@ -76,11 +76,11 @@ curl -fsS -H "Authorization: Bearer $ADMIN_KEY" https://kirpich.zakenl2valakas.x
   по белому списку в `server.mjs`; остальные пути, включая `/play/server.mjs` и обходы
   каталога, получают `404`;
 - `POST /api/login` — проверка пароля и выдача HttpOnly-cookie `kirpich_session` (по галочке «Запомнить меня» — на 30 дней, иначе сессионная); `POST /api/logout` — выход и отзыв токена; `GET /api/session` — проверка входа;
-- `POST /collect?k=<INGEST_KEY>` — приём событий от игры (CORS `*`, без пароля администратора);
+- `POST /collect?k=<INGEST_KEY>` — приём событий от игры (CORS только для своих origin, без пароля администратора);
 - `GET /api/stats`, `/api/export.csv`, `/api/export.json` — только с паролем администратора;
 - `GET /api/health` — краткий статус.
 
-Токен сессии — HMAC-подпись от `ADMIN_KEY`; пароль в браузере не хранится. При смене `ADMIN_KEY` все старые cookie сразу перестают действовать. Отозванные через `/api/logout` токены хранятся в памяти процесса до истечения срока.
+Токен сессии — HMAC-подпись от `ADMIN_KEY`; пароль в браузере не хранится. При смене `ADMIN_KEY` все старые cookie сразу перестают действовать. Отозванные через `/api/logout` токены сохраняются в `revoked-sessions.json` в data-каталоге и переживают рестарт. Без галочки «Запомнить меня» токен живёт 12 часов; с галочкой — 30 дней.
 
 Бэкап: копия `/var/lib/kirpich-analytics/events.jsonl` (или `cp` после остановки сервиса).
 Секреты в `deploy/server/kirpich.env` — рабочие; не публикуйте этот файл и не
@@ -258,3 +258,68 @@ Permissions-Policy/COOP/CORP добавлены на `/play/`, CSS/JS, `/`, `/ap
 **0 подтверждённых нарушений в 13 состояниях** (desktop/mobile). Самопроверка
 `Кирпич.exe 1.7.0` — `ok: true`, `collectionsOk: true`, `playingOk: true`,
 `overOk: true`; exe 1 240 576 байт, ещё не подписан (следующий шаг SSDF/SLSA).
+
+Версия 1.7.1 — очистка данных и доступность:
+заменены `game/`, `server.mjs`, `dashboard.html`; добавлены `/privacy/` и
+`/accessibility/` (папка `/opt/kirpich-analytics/legal/`), скрипт обслуживания
+`/opt/kirpich-analytics/archive-maintenance.mjs` и systemd-таймер
+`kirpich-analytics-archive.timer`. Сервер теперь отбрасывает legacy-поля
+(`net`, IP/гео, GPU, Client Hints, батарея, экран, UA, cookie-метаданные) на
+входе `/collect`, даже если их пришлёт старый клиент; дашборд и CSV больше не
+содержат этих колонок; `/api/health` отдаёт только `{"ok":true}`; сессия без
+«Запомнить меня» — 12 часов (галочка по умолчанию выключена).
+
+```powershell
+# 1. После выпуска v1.7.1 скопировать на сервер:
+ssh root@167.172.45.47 'rm -rf /tmp/kirpich-game-new /tmp/kirpich-legal && mkdir -p /tmp/kirpich-game-new /tmp/kirpich-legal'
+scp index.html style.css game.js analytics.js analytics-config.js root@167.172.45.47:/tmp/kirpich-game-new/
+scp analytics/server.mjs root@167.172.45.47:/tmp/kirpich-server-new.mjs
+scp analytics/dashboard.html root@167.172.45.47:/tmp/kirpich-dashboard-new.html
+scp analytics/icons.js root@167.172.45.47:/tmp/kirpich-icons-new.js
+scp legal\privacy.html legal\accessibility.html root@167.172.45.47:/tmp/kirpich-legal/
+scp tools\analytics-archive-maintenance.mjs root@167.172.45.47:/tmp/kirpich-archive-maintenance.mjs
+scp deploy\server\kirpich-analytics-archive.service deploy\server\kirpich-analytics-archive.timer root@167.172.45.47:/tmp/
+```
+
+На сервере от root:
+
+```bash
+set -e
+stamp=$(date +%Y%m%d-%H%M%S)
+systemctl stop kirpich-analytics
+cp -a /opt/kirpich-analytics/game "/opt/kirpich-analytics/game.bak-$stamp"
+cp -a /opt/kirpich-analytics/server.mjs "/opt/kirpich-analytics/server.mjs.bak-$stamp"
+install -d -m 755 /opt/kirpich-analytics/game /opt/kirpich-analytics/legal
+install -m 644 /tmp/kirpich-game-new/* /opt/kirpich-analytics/game/
+install -m 644 /tmp/kirpich-server-new.mjs /opt/kirpich-analytics/server.mjs
+install -m 644 /tmp/kirpich-dashboard-new.html /opt/kirpich-analytics/dashboard.html
+install -m 644 /tmp/kirpich-icons-new.js /opt/kirpich-analytics/icons.js
+install -m 644 /tmp/kirpich-legal/* /opt/kirpich-analytics/legal/
+install -m 644 /tmp/kirpich-archive-maintenance.mjs /opt/kirpich-analytics/archive-maintenance.mjs
+install -m 644 /tmp/kirpich-analytics-archive.service /etc/systemd/system/
+install -m 644 /tmp/kirpich-analytics-archive.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now kirpich-analytics-archive.timer
+systemctl start kirpich-analytics
+rm -rf /tmp/kirpich-game-new /tmp/kirpich-legal
+rm -f /tmp/kirpich-server-new.mjs /tmp/kirpich-dashboard-new.html /tmp/kirpich-icons-new.js
+rm -f /tmp/kirpich-archive-maintenance.mjs /tmp/kirpich-analytics-archive.service /tmp/kirpich-analytics-archive.timer
+```
+
+Первый прогон обезличивания и проверка:
+
+```bash
+systemctl start kirpich-analytics-archive.service
+systemctl is-active kirpich-analytics
+systemctl list-timers kirpich-analytics-archive.timer --no-pager
+curl -fsS http://127.0.0.1:8796/api/health
+curl -fsS http://127.0.0.1:8796/privacy/ | head -c 120
+curl -fsS http://127.0.0.1:8796/accessibility/ | head -c 120
+```
+
+Таймер запускает обслуживание ежедневно в 04:20 (по времени сервера). На время
+замены `events.jsonl` сервис останавливается и обязательно поднимается снова.
+Перед `--apply` вручную сервис нужно остановить; `--dry-run` (по умолчанию)
+ничего не меняет. После обезличивания не сохраняйте резервные копии старого
+архива с IP/гео: они снова создадут риск хранения. Подробности и тесты —
+в [PRIVACY.md](../../PRIVACY.md) и [ACCESSIBILITY.md](../../ACCESSIBILITY.md).

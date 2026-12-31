@@ -1,0 +1,12 @@
+[Unit]
+Description=Kirpich analytics archive sanitization and 90-day retention
+After=network.target
+ConditionPathExists=/opt/kirpich-analytics/archive-maintenance.mjs
+
+[Service]
+Type=oneshot
+# Сервер держит события в памяти и дописывает events.jsonl: на время замены
+# файла останавливаем его, а после успеха или ошибки обязательно поднимаем.
+ExecStartPre=/usr/bin/systemctl stop kirpich-analytics.service
+ExecStart=/usr/sbin/runuser -u kirpich -- /usr/bin/node /opt/kirpich-analytics/archive-maintenance.mjs --file /var/lib/kirpich-analytics/events.jsonl --retention-days 90 --apply
+ExecStopPost=/usr/bin/systemctl start kirpich-analytics.service

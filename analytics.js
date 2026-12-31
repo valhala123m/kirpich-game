@@ -58,7 +58,7 @@
   // Игра НЕ читает и не отправляет cookie других сайтов/браузера: это запрещено
   // правилами same-origin и было бы кражей чужих сессий. Здесь только наши метки.
   var GAME_COOKIES = { player: 'kirpich_player_id', firstSeen: 'kirpich_first_seen' };
-  var COOKIE_MAX_AGE_SEC = 730 * 24 * 3600; // 2 года
+  var COOKIE_MAX_AGE_SEC = 90 * 24 * 3600; // 90 дней — совпадает со сроком хранения событий
 
   function cookieGet(name) {
     try {
@@ -88,19 +88,9 @@
     } catch (e) { return false; }
   }
 
-  function cookieNames() {
-    var names = [];
-    try {
-      var raw = (typeof document !== 'undefined' && document.cookie) ? String(document.cookie) : '';
-      if (!raw) return names;
-      var parts = raw.split(';');
-      for (var i = 0; i < parts.length; i++) {
-        var p = parts[i].replace(/^\s+/, '');
-        var eq = p.indexOf('=');
-        if (eq > 0) names.push(p.slice(0, eq));
-      }
-    } catch (e) { /* ignore */ }
-    return names.slice(0, 20);
+  function clearGameCookies() {
+    cookieSet(GAME_COOKIES.player, '', 0);
+    cookieSet(GAME_COOKIES.firstSeen, '', 0);
   }
 
   /* ---------- Идентификаторы ---------- */
@@ -131,6 +121,10 @@
   var prefEnabled = !dnt && lsGet(STORE.on) === '1' && lsGet(STORE.off) !== '1';
   var sessionStarted = false;
 
+  // Без согласия не читаем и не оставляем собственные analytics-cookie
+  // (в том числе от старых версий игры).
+  if (!prefEnabled) clearGameCookies();
+
   var ID_RE = /^p-[a-z0-9]{8,64}$/i;
   var installId = '';
   var newInstall = false;
@@ -153,14 +147,14 @@
     newInstall = true;
     lsSet(STORE.install, installId);
   }
-  var cookieWriteConfirmed = prefEnabled && cookieSet(GAME_COOKIES.player, installId, COOKIE_MAX_AGE_SEC) && cookieGet(GAME_COOKIES.player) === installId;
+  if (prefEnabled) cookieSet(GAME_COOKIES.player, installId, COOKIE_MAX_AGE_SEC);
   var firstSeen = parseInt(lsGet(STORE.firstSeen) || '', 10);
   if (!isFinite(firstSeen) || firstSeen <= 0 || firstSeen > Date.now()) {
     var cookieFirst = parseInt(cookieGet(GAME_COOKIES.firstSeen) || '', 10);
     firstSeen = (isFinite(cookieFirst) && cookieFirst > 0 && cookieFirst <= Date.now()) ? cookieFirst : Date.now();
     lsSet(STORE.firstSeen, String(firstSeen));
   }
-  var firstSeenCookieConfirmed = prefEnabled && cookieSet(GAME_COOKIES.firstSeen, String(firstSeen), COOKIE_MAX_AGE_SEC) && cookieGet(GAME_COOKIES.firstSeen) === String(firstSeen);
+  if (prefEnabled) cookieSet(GAME_COOKIES.firstSeen, String(firstSeen), COOKIE_MAX_AGE_SEC);
   var sessionId = 's-' + randomHex(6);
 
   /* ---------- Очередь ---------- */
@@ -471,6 +465,7 @@
         lsRemove(STORE.on);
         queue = [];
         persistQueue();
+        clearGameCookies();
         if (flushTimer !== null) { window.clearTimeout(flushTimer); flushTimer = null; }
       }
       return prefEnabled;
