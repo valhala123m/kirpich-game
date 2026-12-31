@@ -22,6 +22,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verifyTotp, normalizeBase32 } from './totp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -89,6 +90,16 @@ const packagedGameDir = join(HERE, 'game');
 const gameDir = resolve(args['game-dir'] || process.env.GAME_DIR || (existsSync(join(packagedGameDir, 'index.html')) ? packagedGameDir : ROOT));
 const ingestKey = args.key !== undefined ? String(args.key) : String(process.env.INGEST_KEY || gameCfg.ingestKey || '');
 const adminKey = args['admin-key'] !== undefined ? String(args['admin-key']) : String(process.env.ADMIN_KEY || '');
+const apiToken = String(process.env.ADMIN_API_TOKEN || '');
+const totpSecretRaw = String(process.env.ADMIN_TOTP_SECRET || '').trim();
+let totpSecret = '';
+if (totpSecretRaw) {
+  try { totpSecret = normalizeBase32(totpSecretRaw); }
+  catch (e) {
+    console.error('Некорректный ADMIN_TOTP_SECRET: ' + e.message);
+    process.exit(1);
+  }
+}
 if (!ingestKey) {
   console.error('Не задан ключ приёма (--key или ingestKey в analytics-config.js).');
   process.exit(1);
@@ -98,6 +109,15 @@ if (publicPort === port) {
   process.exit(1);
 }
 mkdirSync(dataDir, { recursive: true });
+const totpStateFile = join(dataDir, 'totp-last-step.json');
+let lastTotpStep = 0;
+(function loadTotpState() {
+  if (!totpStateFile || !existsSync(totpStateFile)) return;
+  try {
+    const data = JSON.parse(readFileSync(totpStateFile, 'utf8'));
+    if (data && Number.isInteger(data.counter) && data.counter > 0) lastTotpStep = data.counter;
+  } catch (e) { /* повреждённое состояние: начинаем с нуля */ }
+})();
 
 /* ---------- Хранилище событий ---------- */
 const events = new Map();
@@ -470,9 +490,16 @@ function sessionCookieHeader(req, value, maxAgeSec) {
 
 function isAdmin(req) {
   if (!adminKey) return true;
+  if (verifySessionToken(getCookie(req, SESSION_COOKIE))) return true;
   const m = /^Bearer\s+(.+)$/i.exec(String(req.headers['authorization'] || ''));
-  if (m && safeEqual(m[1].trim(), adminKey)) return true;
-  return verifySessionToken(getCookie(req, SESSION_COOKIE));
+  if (!m) return false;
+  const token = m[1].trim();
+  if (apiToken && safeEqual(token, apiToken)) return true;
+  // Пока TOTP не включён, Bearer с ADMIN_KEY работает как раньше. После
+  // включения MFA пароль администратора больше не принимается как API-токен:
+  // для скриптов нужен отдельный ADMIN_API_TOKEN или сессия после TOTP.
+  if (!totpSecret && safeEqual(token, adminKey)) return true;
+  return false;
 }
 
 /* Простая защита от перебора пароля: 10 ошибок с одного IP → пауза 5 минут. */
@@ -502,17 +529,33 @@ async function handleLogin(req, res) {
   const wait = loginBlockedFor(req);
   if (wait > 0) { sendJson(res, 429, { ok: false, error: 'too_many_attempts', retryAfterSec: wait }); return; }
   const password = String((data && data.password) || '');
-  if (!safeEqual(password, adminKey)) {
+  const passwordOk = safeEqual(password, adminKey);
+  let totpStep = null;
+  let totpOk = !totpSecret;
+  if (totpSecret) {
+    const check = verifyTotp(totpSecret, data && data.code);
+    // Повторно уже использованный код не принимаем (защита от replay).
+    if (check.ok && check.counter > lastTotpStep) {
+      totpOk = true;
+      totpStep = check.counter;
+    }
+  }
+  if (!passwordOk || !totpOk) {
     noteLoginFailure(req);
-    sendJson(res, 401, { ok: false, error: 'wrong_password' });
+    sendJson(res, 401, { ok: false, error: 'invalid_credentials', totpRequired: !!totpSecret });
     return;
   }
   loginFailures.delete(clientIp(req));
+  if (totpStep !== null) {
+    lastTotpStep = totpStep;
+    try { writeFileSync(totpStateFile, JSON.stringify({ counter: lastTotpStep }), { encoding: 'utf8', mode: 0o600 }); }
+    catch (e) { console.warn('[!] Не удалось сохранить состояние TOTP: ' + e.message); }
+  }
   const remember = !!(data && data.remember === true);
   const ttl = remember ? SESSION_TTL_SEC : 12 * 3600;
   const token = makeSessionToken(ttl);
   res.setHeader('Set-Cookie', sessionCookieHeader(req, token, remember ? ttl : null));
-  sendJson(res, 200, { ok: true, remember });
+  sendJson(res, 200, { ok: true, remember, totpRequired: !!totpSecret });
 }
 
 // Публичная браузерная игра на /play/. Отдаём только перечисленные ниже файлы —
@@ -618,7 +661,7 @@ const adminServer = http.createServer((req, res) => {
     }
 
     if (path === '/api/session') {
-      sendJson(res, 200, { authenticated: isAdmin(req), authRequired: !!adminKey });
+      sendJson(res, 200, { authenticated: isAdmin(req), authRequired: !!adminKey, totpRequired: !!totpSecret });
       return;
     }
 
@@ -729,6 +772,7 @@ function onReady() {
   console.log(`║  Архив:          ${eventsFile}`);
   console.log(`║  В архиве:       ${events.size} событий`);
   console.log(`║  Вход в дашборд: ${adminKey ? 'по паролю администратора (ADMIN_KEY)' : 'без пароля (локальный режим)'}`);
+  console.log(`║  TOTP (2FA):     ${totpSecret ? 'включён (ADMIN_TOTP_SECRET)' : 'выключен (ADMIN_TOTP_SECRET не задан)'}`);
   console.log('║  Остановить:     Ctrl+C');
   console.log('╚════════════════════════════════════════════════════════════');
 }

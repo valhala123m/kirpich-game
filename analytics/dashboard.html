@@ -248,6 +248,9 @@
   .login-card input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16); }
   .login-remember { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
   .login-remember input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--gold); cursor: pointer; }
+  .login-totp { display: block; margin-top: 12px; text-align: left; font-size: 12.5px; color: var(--muted); }
+  .login-totp.is-hidden { display: none; }
+  .login-totp span { display: block; margin-bottom: 5px; }
   .login-btn {
     width: 100%; margin-top: 10px; padding: 13px 18px; font: inherit; font-size: 15px; font-weight: 800; color: #2a2348;
     background: linear-gradient(180deg, #ffd36a, #f4b344); border: 0; border-radius: 12px; cursor: pointer;
@@ -276,6 +279,10 @@
     <h2 id="loginTitle">Панель аналитики</h2>
     <p>Это личная панель автора игры. Введите пароль администратора, чтобы увидеть обезличенную статистику запусков, устройства в общих чертах и результаты полётов.</p>
     <input id="loginKey" name="password" type="password" autocomplete="current-password" placeholder="Пароль администратора" aria-label="Пароль администратора" required>
+    <label class="login-totp is-hidden" id="totpRow" for="loginTotp">
+      <span>Код из приложения-аутентификатора (6 цифр)</span>
+      <input id="loginTotp" name="totp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Код двухфакторной защиты">
+    </label>
     <label class="login-remember"><input type="checkbox" id="loginRemember"> Запомнить меня на 30 дней</label>
     <button type="submit" class="login-btn" id="loginBtn">Войти</button>
     <p class="login-error is-hidden" id="loginError" role="alert"></p>
@@ -815,6 +822,7 @@
 
   /* ---------- Вход по паролю администратора (сессия в HttpOnly-cookie) ---------- */
   let loginMessage = '';
+  let mfaRequired = false;
   function showLogin(message) {
     if (message !== undefined) loginMessage = message;
     const gate = $('loginGate');
@@ -829,6 +837,18 @@
     loginMessage = '';
     $('loginGate').classList.add('is-hidden');
     $('loginError').classList.add('is-hidden');
+  }
+
+  async function loadAuthConfig() {
+    try {
+      const res = await fetch('/api/session', { cache: 'no-store', credentials: 'same-origin' });
+      if (!res.ok) return;
+      const info = await res.json();
+      mfaRequired = !!info.totpRequired;
+      $('totpRow').classList.toggle('is-hidden', !mfaRequired);
+      $('loginTotp').required = mfaRequired;
+      $('loginTotp').setAttribute('aria-required', mfaRequired ? 'true' : 'false');
+    } catch (e) { /* при ошибке остаётся обычный вход по паролю */ }
   }
 
   let inflight = false;
@@ -883,10 +903,11 @@
       const res = await fetch('/api/login', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: val, remember: $('loginRemember').checked })
+        body: JSON.stringify({ password: val, remember: $('loginRemember').checked, code: $('loginTotp').value.replace(/\s+/g, '') })
       });
       if (res.ok) {
         $('loginKey').value = '';
+        $('loginTotp').value = '';
         loginMessage = '';
         await refresh();
       } else {
@@ -896,7 +917,7 @@
           const mins = info && info.retryAfterSec ? Math.ceil(info.retryAfterSec / 60) : 5;
           showLogin('Слишком много неверных попыток. Подождите ' + mins + ' мин. и попробуйте снова.');
         } else {
-          showLogin('Неверный пароль. Попробуйте ещё раз.');
+          showLogin(mfaRequired ? 'Неверный пароль или код двухфакторной защиты. Попробуйте ещё раз.' : 'Неверный пароль. Попробуйте ещё раз.');
         }
       }
     } catch (err) {
@@ -933,7 +954,7 @@
   $('exportCsv').addEventListener('click', (e) => { e.preventDefault(); downloadExport('/api/export.csv', 'kirpich-events.csv'); });
   $('exportJson').addEventListener('click', (e) => { e.preventDefault(); downloadExport('/api/export.json', 'kirpich-events.json'); });
 
-  refresh();
+  loadAuthConfig().finally(refresh);
   setInterval(refresh, REFRESH_MS);
 })();
 </script>

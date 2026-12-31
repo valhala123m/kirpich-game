@@ -2,6 +2,7 @@
 *.env
 *.env.*
 deploy/server/kirpich.env
+deploy/server/kirpich-mfa-enroll.txt
 **/kirpich.env
 *.pem
 *.pfx

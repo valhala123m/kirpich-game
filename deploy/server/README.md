@@ -11,7 +11,7 @@
 Работает 24/7 без домашнего компьютера; nginx и проект swich не затронуты.
 
 С версии игры 1.1 на этом же домене опубликована **публичная браузерная игра**
-(актуальная версия — 1.7.1: приватность аналитики по opt-in без IP/геолокации, CSP/HSTS/COOP/CORP на `/play/` и в админке, rate limit для `/collect`, обезличенный архив и retention 90 дней, политика/доступность; мастерская, музыка и возврат в меню сохранены):
+(актуальная версия — 1.7.2: приватность аналитики по opt-in без IP/геолокации, CSP/HSTS/COOP/CORP на `/play/` и в админке, rate limit для `/collect`, обезличенный архив и retention 90 дней, политика/доступность, TOTP для админки; мастерская, музыка и возврат в меню сохранены):
 https://kirpich.zakenl2valakas.xyz/play/ — она доступна без пароля, в отличие от
 панели на `/`. Файлы игры лежат в `/opt/kirpich-analytics/game/`.
 
@@ -336,3 +336,39 @@ curl -fsS http://127.0.0.1:8796/accessibility/ | head -c 120
 не найдено. Подробности — в
 [audit/kirpich/remediation-1.7.1.md](../../audit/kirpich/remediation-1.7.1.md)
 и [audit/kirpich/evidence/archive-sanitization-1.7.1.json](../../audit/kirpich/evidence/archive-sanitization-1.7.1.json).
+
+## Двухфакторная защита админки (TOTP, с 1.7.2)
+
+Сервер поддерживает TOTP без внешних зависимостей. Пока `ADMIN_TOTP_SECRET`
+не задан, вход работает по паролю и Bearer `ADMIN_KEY` (как раньше). После
+включения TOTP вход в панель требует 6-значный код, а Bearer с паролем
+администратора перестаёт работать — для автоматизации нужен отдельный
+`ADMIN_API_TOKEN`.
+
+1. На домашнем ПК сгенерировать секрет и `otpauth://` URI:
+
+   ```powershell
+   node tools\totp.mjs setup --account admin --issuer Kirpich
+   ```
+
+   Секрет показывается один раз. Добавьте его в приложение-аутентификатор
+   вручную (или создайте QR из URI) и сохраните в менеджере паролей.
+2. Добавить в локальный `deploy/server/kirpich.env` (файл в `.gitignore`):
+
+   ```dotenv
+   ADMIN_TOTP_SECRET=<base32-секрет>
+   ADMIN_API_TOKEN=<отдельный длинный случайный токен, если нужны скрипты>
+   ```
+
+   Не используйте `ADMIN_KEY` в качестве `ADMIN_API_TOKEN`.
+3. Скопировать на сервер `analytics/totp.mjs` рядом с `server.mjs`, обновить
+   `/etc/kirpich-analytics/kirpich.env` (root:kirpich, 640) и перезапустить
+   `kirpich-analytics`.
+4. Проверить: `GET /api/session` должен вернуть
+   `{"authenticated":false,"authRequired":true,"totpRequired":true}`; в форме
+   входа появится поле «Код из приложения-аутентификатора».
+
+Если устройство с кодом потеряно, удалите строку `ADMIN_TOTP_SECRET` из env и
+перезапустите сервис (пароль снова станет единственным фактором), либо
+замените секрет новым и заново привяжите аутентификатор. Для проверки кода без
+раскрытия секрета в истории команд: `node tools\totp.mjs code --env-file deploy\server\kirpich.env`.

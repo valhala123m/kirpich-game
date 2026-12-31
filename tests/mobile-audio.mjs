@@ -37,7 +37,17 @@ try {
 
   // 1. Первое касание — кнопка «Гардероб»: музыка должна запуститься уже здесь.
   await tap('#btnWardrobe');
-  await sleep(550);
+  // resume() после жеста может завершиться асинхронно; ждём состояние, а не
+  // фиксированную задержку (на медленном runner 550 мс иногда не хватало).
+  {
+    const t0 = Date.now();
+    do {
+      s = await snap();
+      if (s.audio.context === 'running') break;
+      await sleep(80);
+    } while (Date.now() - t0 < 2500);
+  }
+  await sleep(120);
   s = await snap();
   check('первый touch-тап по «Гардероб» открывает меню, запускает музыку и режим playback', s.ui.wardrobeOpen === true && s.audio.context === 'running' && s.audio.primed === true && s.audio.musicReady === true && s.audio.audioSession === 'playback' && s.audio.lastMusicState === 'menu' && s.audio.musicLevel === 0.82 && s.audio.barsScheduled >= 1 && s.audio.notesScheduled >= 20, { state: s.state, ...s.audio });
   await browser.shot('tests/shots/mobile-audio-menu.png');
