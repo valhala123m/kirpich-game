@@ -121,7 +121,10 @@ try {
     await sleep(50);
   }
   check('автоигрок снова набирает минимум 6 очков', !!reached && reached.score >= 6, reached ? { score: reached.score, cracks: reached.crackLevel } : null);
-  await stopAuto();
+  // Не ждём случайное падение: после остановки автопилота кирпич мог врезаться
+  // в голубя/дом. В одном вызове останавливаем автопилот и завершаем полёт
+  // детерминированной причиной «земля».
+  await browser.eval("(() => { if (window.__auto) clearInterval(window.__auto); const g = window.__brickGame; if (g.state === 'playing') g.forceDie('ground'); return true; })()");
   const over = await waitState(['gameover'], 9000);
   await sleep(420);
   s = await snap();

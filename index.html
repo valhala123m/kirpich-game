@@ -8,7 +8,7 @@
   <meta name="description" content="Кирпич, который научился летать — аркадная игра в стиле Flappy Bird про кирпич с верёвочками вместо крыльев.">
   <title>Кирпич, который научился летать</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='20' width='52' height='28' rx='6' fill='%23d4654a' stroke='%232e2a4a' stroke-width='5'/%3E%3Ccircle cx='23' cy='32' r='4' fill='%23fff6e1'/%3E%3Ccircle cx='41' cy='32' r='4' fill='%23fff6e1'/%3E%3Ccircle cx='24' cy='33' r='2' fill='%232e2a4a'/%3E%3Ccircle cx='42' cy='33' r='2' fill='%232e2a4a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=1.7.0">
+  <link rel="stylesheet" href="style.css?v=1.7.1">
 </head>
 <body>
   <main id="stage" aria-label="Игра «Кирпич, который научился летать»">
@@ -72,9 +72,10 @@
           <div class="best-line">Личный рекорд: <b id="bestStart">—</b></div>
           <p class="privacy-line" id="privacyLine">
             <span id="privacyText">Статистика выключена — данные не отправляются</span> ·
-            <button id="btnAnalytics" class="link-btn" type="button" aria-pressed="false" aria-label="Включить статистику">включить</button>
+            <button id="btnAnalytics" class="link-btn" type="button" aria-pressed="false" aria-label="Включить статистику">включить</button> ·
+            <button id="btnPrivacy" class="link-btn" type="button" aria-label="О данных, статистике и доступности">о данных</button>
           </p>
-          <div class="build-line">версия 1.7.0</div>
+          <div class="build-line">версия 1.7.1</div>
         </div>
       </section>
 
@@ -139,11 +140,11 @@
             <span class="wallet"><span class="coin-icon" aria-hidden="true"></span><b id="coinBalance">0</b><span>кирпичиков</span></span>
           </div>
           <div class="shop-tabs" role="tablist" aria-label="Разделы мастерской">
-            <button class="shop-tab is-active" type="button" role="tab" aria-selected="true" data-tab="skins">Облики <b id="skinCount">1/9</b></button>
-            <button class="shop-tab" type="button" role="tab" aria-selected="false" data-tab="accessories">Аксессуары <b id="accessoryCount">0/3</b></button>
-            <button class="shop-tab" type="button" role="tab" aria-selected="false" data-tab="trails">Следы <b id="trailCount">0/2</b></button>
+            <button class="shop-tab is-active" type="button" role="tab" id="tabSkins" aria-selected="true" aria-controls="skinGrid" tabindex="0" data-tab="skins">Облики <b id="skinCount">1/9</b></button>
+            <button class="shop-tab" type="button" role="tab" id="tabAccessories" aria-selected="false" aria-controls="skinGrid" tabindex="-1" data-tab="accessories">Аксессуары <b id="accessoryCount">0/3</b></button>
+            <button class="shop-tab" type="button" role="tab" id="tabTrails" aria-selected="false" aria-controls="skinGrid" tabindex="-1" data-tab="trails">Следы <b id="trailCount">0/2</b></button>
           </div>
-          <div id="skinGrid" class="skin-grid" role="tabpanel" aria-label="Товары мастерской"></div>
+          <div id="skinGrid" class="skin-grid" role="tabpanel" aria-labelledby="tabSkins"></div>
           <button id="btnWardrobeDone" class="btn collection-done" type="button">Так и летим!</button>
         </div>
       </section>
@@ -172,6 +173,27 @@
           <p class="small-hint for-fine">P или Esc — тоже подойдут</p>
         </div>
       </section>
+
+      <!-- О данных, статистике и доступности -->
+      <section id="screenPrivacy" class="overlay overlay-collection is-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+        <div class="collection-card privacy-card">
+          <button id="btnPrivacyClose" class="collection-close" type="button" aria-label="Закрыть информацию о данных"><span aria-hidden="true">&times;</span></button>
+          <h1 class="sr-only">О данных, статистике и доступности</h1>
+          <h2 id="privacyTitle">Данные — под твоим контролем</h2>
+          <div class="privacy-copy">
+            <p><b>Статистика выключена по умолчанию.</b> Она отправляется только после нажатия «включить» в меню.</p>
+            <p><b>Что отправляется после согласия:</b> случайный ID установки, события игры (запуск, полёт, счёт, пауза) и минимальный профиль — ОС, браузер, язык, тип устройства. IP-адрес, геолокация, GPU, экран и fingerprint не собираются.</p>
+            <p><b>Сколько хранится:</b> сырые события — 90 дней, собственные cookie аналитики — 90 дней. Отключение статистики очищает очередь событий и эти cookie.</p>
+            <p><b>Доступность:</b> играть можно с клавиатуры, скринридер получает счёт и итог полёта, но полёт пока нельзя пройти без зрения — препятствия на canvas не озвучиваются.</p>
+          </div>
+          <p class="privacy-links">
+            <a href="https://kirpich.zakenl2valakas.xyz/privacy/" target="_blank" rel="noopener noreferrer">Полная политика данных</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://kirpich.zakenl2valakas.xyz/accessibility/" target="_blank" rel="noopener noreferrer">Доступность</a>
+          </p>
+          <button id="btnPrivacyDone" class="btn collection-done" type="button">Понятно</button>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -188,8 +210,8 @@
     <span>Кирпич умеет летать только стоя :)</span>
   </div>
 
-  <script src="analytics-config.js?v=1.7.0"></script>
-  <script src="analytics.js?v=1.7.0"></script>
-  <script src="game.js?v=1.7.0"></script>
+  <script src="analytics-config.js?v=1.7.1"></script>
+  <script src="analytics.js?v=1.7.1"></script>
+  <script src="game.js?v=1.7.1"></script>
 </body>
 </html>

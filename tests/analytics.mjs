@@ -56,6 +56,15 @@ try {
   // 1. Сервер поднялся: дашборд на одном порту, приём — на обоих.
   await waitUntil(async () => (await health()).ok, 12000, 'server start');
   check('сервер запущен, дашборд отвечает', (await fetch(BASE + '/')).ok);
+  const healthObj = await health();
+  check('/api/health отдаёт только ok без телеметрии', healthObj.ok === true && Object.keys(healthObj).length === 1, healthObj);
+  const privacyPage = await fetch(BASE + '/privacy/');
+  const privacyHtml = await privacyPage.text();
+  const accessibilityPage = await fetch(BASE + '/accessibility/');
+  const accessibilityHtml = await accessibilityPage.text();
+  check('публичные страницы политики и доступности отдаются с CSP без скриптов', privacyPage.status === 200 && accessibilityPage.status === 200 && /default-src 'none'/.test(privacyPage.headers.get('content-security-policy') || '') && /frame-ancestors 'none'/.test(privacyPage.headers.get('content-security-policy') || '') && privacyHtml.includes('Политика обработки данных') && accessibilityHtml.includes('Доступность игры') && !/<script/i.test(privacyHtml + accessibilityHtml), { p: privacyPage.status, a: accessibilityPage.status, csp: privacyPage.headers.get('content-security-policy') });
+  const privacyRedirect = await fetch(BASE + '/privacy', { redirect: 'manual' });
+  check('/privacy без слэша перенаправляется на /privacy/', privacyRedirect.status === 301 && privacyRedirect.headers.get('location') === '/privacy/');
 
   // 2. Защита приёма: без ключа / с чужим ключом / не тот метод.
   const noKey = await postRaw(COLLECT, JSON.stringify({ app: 'kirpich', events: [] }));
@@ -114,8 +123,9 @@ try {
   await browser.goto(PAGE_BASE + '/analytics.html', 'window.__testReady === true');
   await sleepMs(200);
 
-  const info = await browser.eval(`(() => { const A = window.KirpichAnalytics; return { exists: !!A, enabled: A.enabled, pref: A.preference, install: A.installId, session: A.sessionId, queue: A.queueLength }; })()`);
+  const info = await browser.eval(`(() => { const A = window.KirpichAnalytics; return { exists: !!A, enabled: A.enabled, pref: A.preference, install: A.installId, session: A.sessionId, queue: A.queueLength, cookies: document.cookie }; })()`);
   check('analytics.js загрузился и включён в тестовом браузере', info.exists && info.enabled && info.pref === true, info);
+  check('после opt-in собственные cookie созданы', info.cookies.includes('kirpich_player_id=') && info.cookies.includes('kirpich_first_seen='), info.cookies);
   check('анонимный install_id имеет формат p-…', /^p-[a-f0-9]{16}$/.test(info.install), info.install);
   check('id сеанса имеет формат s-…', /^s-[a-f0-9]{12}$/.test(info.session), info.session);
 
@@ -159,7 +169,7 @@ try {
 
   // 6. Повторная доставка того же события не задваивает запись.
   const dupId = 'e-manual-' + randomBytes(6).toString('hex');
-  const envelope = { app: 'kirpich', v: 1, game: '1.0-test', install: 'p-aaaaaaaaaaaaaaaa', sentAt: Date.now(), events: [{ id: dupId, name: 'game_over', ts: Date.now(), session: 's-manual000001', props: { score: 7, cause: 'pigeon', rank: 'Летучий кирпич', newRecord: false, best: 7, attempt: 1, flaps: 14, firstFlapMs: 200, pauses: 0, durationMs: 4200, speed: 194, crackLevel: 0 } }] };
+  const envelope = { app: 'kirpich', v: 1, game: '1.0-test', install: 'p-aaaaaaaaaaaaaaaa', sentAt: Date.now(), net: { ip: '198.51.100.77', city: 'TestCity' }, events: [{ id: dupId, name: 'game_over', ts: Date.now(), session: 's-manual000001', props: { score: 7, cause: 'pigeon', rank: 'Летучий кирпич', newRecord: false, best: 7, attempt: 1, flaps: 14, firstFlapMs: 200, pauses: 0, durationMs: 4200, speed: 194, crackLevel: 0, userAgent: 'OldAgent/1.0', screen: '1280×720', timezone: 'Europe/Kyiv', gpu: { renderer: 'TestGPU' }, net: { ip: '198.51.100.77', city: 'TestCity' } } }] };
   for (let i = 0; i < 2; i++) {
     const r = await postRaw(`http://127.0.0.1:${PUBLIC_PORT}/collect?k=${encodeURIComponent(KEY)}`, JSON.stringify(envelope));
     if (!r.ok) throw new Error('manual publish failed HTTP ' + r.status);
@@ -173,10 +183,13 @@ try {
   const afterDup = await stats();
   check('дубль события сохраняется один раз', afterDup.events.filter((e) => e.id === dupId).length === 1 && afterDup.counts.events === 9 && afterDup.counts.duplicates >= 1, { events: afterDup.counts.events, duplicates: afterDup.counts.duplicates });
   check('второй игрок появился в архиве отдельно', withDup.events.filter((e) => e.install === 'p-aaaaaaaaaaaaaaaa').length === 1);
+  const storedLegacy = afterDup.events.find((e) => e.id === dupId);
+  check('сервер выбрасывает IP/гео/fingerprint из запросов старых клиентов', storedLegacy && !('net' in storedLegacy) && ['userAgent', 'screen', 'timezone', 'gpu', 'net'].every((k) => storedLegacy.props[k] === undefined), storedLegacy && Object.keys(storedLegacy.props || {}));
 
   // 7. Переключатель «отключить статистику» действительно останавливает отправку.
-  const offInfo = await browser.eval(`(() => { const A = window.KirpichAnalytics; A.setEnabled(false); A.track('game_over', { score: 999, cause: 'debug' }); A.track('app_open', { sentinel: 'while-off' }); return { pref: A.preference, enabled: A.enabled, queue: A.queueLength, stored: localStorage.getItem('brick-flight-analytics-off-v1'), on: localStorage.getItem('brick-flight-analytics-on-v1') }; })()`);
+  const offInfo = await browser.eval(`(() => { const A = window.KirpichAnalytics; A.setEnabled(false); A.track('game_over', { score: 999, cause: 'debug' }); A.track('app_open', { sentinel: 'while-off' }); return { pref: A.preference, enabled: A.enabled, queue: A.queueLength, stored: localStorage.getItem('brick-flight-analytics-off-v1'), on: localStorage.getItem('brick-flight-analytics-on-v1'), cookies: document.cookie }; })()`);
   check('отключение: события не ставятся в очередь, opt-in снят', offInfo.pref === false && offInfo.enabled === false && offInfo.queue === 0 && offInfo.stored === '1' && offInfo.on === null, offInfo);
+  check('отключение очищает собственные cookie аналитики', !offInfo.cookies.includes('kirpich_player_id') && !offInfo.cookies.includes('kirpich_first_seen'), offInfo.cookies);
   await sleepMs(1200);
   const afterOff = await stats();
   check('отключение: на сервер ничего не ушло', afterOff.counts.events === 9 && !afterOff.events.some((e) => e.props && (e.props.score === 999 || e.props.sentinel === 'while-off')), afterOff.counts);
@@ -200,8 +213,9 @@ try {
   const csv = new TextDecoder('utf-8').decode(csvBytes);
   const csvLines = csv.trim().split(/\r?\n/);
   check('CSV отдаётся как файл', csvRes.ok && /attachment; filename="kirpich-events\.csv"/.test(csvRes.headers.get('content-disposition') || ''), csvRes.headers.get('content-disposition'));
-  check('CSV: BOM, заголовок и 10 строк данных', csvHasBom && csvLines.length === 11 && csvLines[0].includes('time_iso;time_ms;player;session;event;score;best;cause') && csvLines[0].includes('ip_masked;country'), { lines: csvLines.length, hasBom: csvHasBom, header: csvLines[0] });
+  check('CSV: BOM, заголовок и 10 строк данных', csvHasBom && csvLines.length === 11 && csvLines[0].includes('time_iso;time_ms;player;session;event;score;best;cause') && csvLines[0].includes('os;browser;shell;language;locale;device_kind') && csvLines[0].includes('first_seen_at;game_version;props_json'), { lines: csvLines.length, hasBom: csvHasBom, header: csvLines[0] });
   check('CSV: русский текст и данные не потерялись', csv.includes('Кирпич-стажёр') && csv.includes(';game_over;3;') && csv.includes('p-aaaaaaaaaaaaaaaa') && csv.includes('p-'));
+  check('CSV не содержит IP, гео и legacy-колонок', !csv.includes('ip_masked') && !csv.includes('ip_public') && !csv.includes('198.51.100.77') && !csv.includes('TestCity') && !csv.includes('OldAgent/1.0'));
   const jsonRes = await fetch(BASE + '/api/export.json');
   const exported = await jsonRes.json();
   check('JSON-выгрузка содержит 10 событий', jsonRes.ok && Array.isArray(exported.events) && exported.events.length === 10, exported.events && exported.events.length);
@@ -209,10 +223,10 @@ try {
   // 10. Дашборд в настоящем браузере.
   await browser.goto(BASE + '/', "document.getElementById('status') && document.getElementById('status').dataset.state === 'live'");
   await browser.waitFor("document.querySelectorAll('#kpis .kpi').length === 8 && document.querySelectorAll('#attemptsWrap tbody tr').length === 3 && document.querySelectorAll('#playersWrap tbody tr').length === 2", 8000);
-  const ui = await browser.eval(`(() => { const t = document.body.innerText; const first = document.querySelector('#playersWrap tbody tr'); const ft = first ? first.innerText : ''; return { status: document.getElementById('status').dataset.state, kpis: Array.from(document.querySelectorAll('.kpi')).map((k) => k.innerText.replace(/\\s+/g, ' ').trim()), players: document.querySelectorAll('#playersWrap tbody tr').length, attempts: document.querySelectorAll('#attemptsWrap tbody tr').length, eventRows: document.querySelectorAll('#eventsWrap tbody tr').length, emptyHidden: document.getElementById('emptyCallout').classList.contains('is-hidden'), hasRank: t.includes('Кирпич-стажёр'), hasCause: t.includes('Дом') && t.includes('Голубь') && t.includes('Упал на землю'), hasDevice: ft.includes('Windows') && ft.includes('Chrome') && !!first && first.querySelectorAll('svg.ico').length >= 3 && first.querySelectorAll('.icon-chip').length >= 3, hasNet: /\\b\\d{1,3}(\\.\\d{1,3}){3}\\b/.test(ft), hasBtn: !!first && !!first.querySelector('[data-player]'), errBannerHidden: document.getElementById('errorBanner').classList.contains('is-hidden') }; })()`);
+  const ui = await browser.eval(`(() => { const t = document.body.innerText; const first = document.querySelector('#playersWrap tbody tr'); const ft = first ? first.innerText : ''; return { status: document.getElementById('status').dataset.state, kpis: Array.from(document.querySelectorAll('.kpi')).map((k) => k.innerText.replace(/\\s+/g, ' ').trim()), players: document.querySelectorAll('#playersWrap tbody tr').length, attempts: document.querySelectorAll('#attemptsWrap tbody tr').length, eventRows: document.querySelectorAll('#eventsWrap tbody tr').length, emptyHidden: document.getElementById('emptyCallout').classList.contains('is-hidden'), hasRank: t.includes('Кирпич-стажёр'), hasCause: t.includes('Дом') && t.includes('Голубь') && t.includes('Упал на землю'), hasDevice: ft.includes('Windows') && ft.includes('Chrome') && !!first && first.querySelectorAll('svg.ico').length >= 2 && first.querySelectorAll('.icon-chip').length >= 2, hasNet: /\\b\\d{1,3}(\\.\\d{1,3}){3}\\b/.test(ft), hasLegacyHeaders: t.includes('Сеть и местоположение') || t.includes('Сеть и IP') || t.includes('Cookie игры'), hasBtn: !!first && !!first.querySelector('[data-player]'), errBannerHidden: document.getElementById('errorBanner').classList.contains('is-hidden') }; })()`);
   check('дашборд: статус live и 8 KPI-карточек', ui.status === 'live' && ui.kpis.length === 8 && ui.errBannerHidden, ui.kpis);
   check('дашборд: два игрока и три попытки', ui.players === 2 && ui.attempts === 3, { players: ui.players, attempts: ui.attempts });
-  check('дашборд: показаны устройство с иконками, причины падений и звание; сети/IP больше нет', ui.hasDevice && !ui.hasNet && ui.hasCause && ui.hasRank && ui.hasBtn && ui.emptyHidden, { device: ui.hasDevice, net: ui.hasNet, causes: ui.hasCause, rank: ui.hasRank, btn: ui.hasBtn });
+  check('дашборд: показаны устройство, язык, причины падений и звание; сети/IP и старых колонок нет', ui.hasDevice && !ui.hasNet && !ui.hasLegacyHeaders && ui.hasCause && ui.hasRank && ui.hasBtn && ui.emptyHidden, { device: ui.hasDevice, net: ui.hasNet, legacy: ui.hasLegacyHeaders, causes: ui.hasCause, rank: ui.hasRank, btn: ui.hasBtn });
   check('дашборд: все 10 событий в журнале', ui.eventRows === 10, ui.eventRows);
   await browser.shot(join(shotsDir, 'analytics-dashboard.png'));
   check('дашборд: нет ошибок JavaScript', browser.errors.length === 0, browser.errors);

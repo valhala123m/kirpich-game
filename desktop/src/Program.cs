@@ -20,9 +20,9 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyProduct("Кирпич, который научился летать")]
 [assembly: AssemblyCompany("")]
 [assembly: AssemblyCopyright("")]
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
-[assembly: AssemblyInformationalVersion("1.7.0")]
+[assembly: AssemblyVersion("1.7.1.0")]
+[assembly: AssemblyFileVersion("1.7.1.0")]
+[assembly: AssemblyInformationalVersion("1.7.1")]
 
 namespace KirpichGame
 {
@@ -372,6 +372,17 @@ namespace KirpichGame
                 core.NewWindowRequested += delegate(object s, CoreWebView2NewWindowRequestedEventArgs ev)
                 {
                     ev.Handled = true;
+                    try
+                    {
+                        Uri uri;
+                        if (ev.Uri != null && Uri.TryCreate(ev.Uri, UriKind.Absolute, out uri) &&
+                            uri.Scheme == Uri.UriSchemeHttps &&
+                            string.Equals(uri.Host, "kirpich.zakenl2valakas.xyz", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Process.Start(uri.AbsoluteUri);
+                        }
+                    }
+                    catch { /* внешний браузер недоступен — остаёмся в игре */ }
                 };
                 core.NavigationCompleted += async delegate(object s, CoreWebView2NavigationCompletedEventArgs ev)
                 {

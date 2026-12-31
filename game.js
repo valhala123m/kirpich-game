@@ -104,6 +104,10 @@
   const privacyLine = document.getElementById('privacyLine');
   const privacyText = document.getElementById('privacyText');
   const btnAnalytics = document.getElementById('btnAnalytics');
+  const btnPrivacy = document.getElementById('btnPrivacy');
+  const privacyEl = document.getElementById('screenPrivacy');
+  const btnPrivacyClose = document.getElementById('btnPrivacyClose');
+  const btnPrivacyDone = document.getElementById('btnPrivacyDone');
   const bestStartEl = document.getElementById('bestStart');
   const finalScoreEl = document.getElementById('finalScore');
   const finalBestEl = document.getElementById('finalBest');
@@ -428,6 +432,7 @@
   let runPassed = { building: 0, pigeon: 0, laundry: 0 };
   let wardrobeOpen = false;
   let awardsOpen = false;
+  let privacyOpen = false;
   let soundTipTimer = 0;
   let lastFocusedBeforeCollection = null;
 
@@ -1083,6 +1088,20 @@
     el.setAttribute('aria-hidden', shown ? 'false' : 'true');
   }
 
+  // Фокус ставим после кадра, когда overlay уже перестал быть visibility:hidden.
+  function focusWhenVisible(el) {
+    if (!el) return;
+    const attempt = () => {
+      try { el.focus({ preventScroll: true }); }
+      catch (e) { try { el.focus(); } catch (e2) { /* старые браузеры */ } }
+    };
+    if (typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(attempt));
+    } else {
+      window.setTimeout(attempt, 0);
+    }
+  }
+
   function startGame() {
     Sound.init();
     hideSoundTip();
@@ -1104,7 +1123,7 @@
     if (gameAlertEl) gameAlertEl.textContent = '';
     announceStatus('Полёт начался. Счёт 0.');
     runPassed = { building: 0, pigeon: 0, laundry: 0 };
-    wardrobeOpen = false; awardsOpen = false;
+    wardrobeOpen = false; awardsOpen = false; privacyOpen = false;
     if (btnMute) btnMute.inert = false;
     lastFocusedBeforeCollection = null;
     acc = 0;
@@ -1121,6 +1140,7 @@
     setShown(pauseEl, false);
     setShown(wardrobeEl, false);
     setShown(awardsEl, false);
+    setShown(privacyEl, false);
     setShown(coinRewardEl, false);
     setShown(newRecordEl, false);
     setShown(overUnlockEl, false);
@@ -1148,12 +1168,13 @@
     setShown(btnPause, false);
     setShown(wardrobeEl, false);
     setShown(awardsEl, false);
+    setShown(privacyEl, false);
     setShown(overUnlockEl, false);
     setShown(overAchEl, false);
     setShown(newRecordEl, false);
     setShown(coinRewardEl, false);
     setShown(startEl, true);
-    wardrobeOpen = false; awardsOpen = false;
+    wardrobeOpen = false; awardsOpen = false; privacyOpen = false;
     if (btnMute) btnMute.inert = false;
     lastFocusedBeforeCollection = null;
     if (gameAlertEl) gameAlertEl.textContent = '';
@@ -1690,6 +1711,8 @@
         const active = tab.dataset.tab === shopTab;
         tab.classList.toggle('is-active', active);
         tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.tabIndex = active ? 0 : -1;
+        if (active && skinGridEl) skinGridEl.setAttribute('aria-labelledby', tab.id);
       });
     }
     wardrobeHintEl.textContent = hintText || shopDefaultHint();
@@ -1701,7 +1724,7 @@
   }
 
   function openWardrobe() {
-    if (state !== 'menu' || awardsOpen) return;
+    if (state !== 'menu' || awardsOpen || privacyOpen) return;
     lastFocusedBeforeCollection = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     shopTab = 'skins';
     wardrobeOpen = true;
@@ -1711,7 +1734,7 @@
     updateCollectionBadges();
     if (btnMute) btnMute.inert = true;
     Sound.click();
-    try { btnWardrobeClose.focus({ preventScroll: true }); } catch (e) { /* старые браузеры */ }
+    focusWhenVisible(btnWardrobeClose);
   }
 
   function closeWardrobe() {
@@ -1724,7 +1747,7 @@
     if (btnMute) btnMute.inert = false;
     const back = lastFocusedBeforeCollection || btnWardrobe;
     lastFocusedBeforeCollection = null;
-    try { if (back && back.focus) back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    focusWhenVisible(back);
   }
 
   function renderAwards() {
@@ -1778,7 +1801,7 @@
   }
 
   function openAwards() {
-    if (state !== 'menu' || wardrobeOpen) return;
+    if (state !== 'menu' || wardrobeOpen || privacyOpen) return;
     lastFocusedBeforeCollection = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     awardsOpen = true;
     setShown(startEl, false);
@@ -1787,7 +1810,7 @@
     updateCollectionBadges();
     if (btnMute) btnMute.inert = true;
     Sound.click();
-    try { btnAwardsClose.focus({ preventScroll: true }); } catch (e) { /* старые браузеры */ }
+    focusWhenVisible(btnAwardsClose);
   }
 
   function closeAwards() {
@@ -1800,17 +1823,41 @@
     if (btnMute) btnMute.inert = false;
     const back = lastFocusedBeforeCollection || btnAwards;
     lastFocusedBeforeCollection = null;
-    try { if (back && back.focus) back.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    focusWhenVisible(back);
+  }
+
+  function openPrivacy() {
+    if (state !== 'menu' || wardrobeOpen || awardsOpen || privacyOpen) return;
+    lastFocusedBeforeCollection = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    privacyOpen = true;
+    setShown(startEl, false);
+    setShown(privacyEl, true);
+    if (btnMute) btnMute.inert = true;
+    Sound.click();
+    focusWhenVisible(btnPrivacyClose);
+  }
+
+  function closePrivacy() {
+    if (!privacyOpen) return;
+    privacyOpen = false;
+    setShown(privacyEl, false);
+    setShown(startEl, true);
+    Sound.click();
+    if (btnMute) btnMute.inert = false;
+    const back = lastFocusedBeforeCollection || btnPrivacy;
+    lastFocusedBeforeCollection = null;
+    focusWhenVisible(back);
   }
 
   function closeCollection() {
     if (wardrobeOpen) closeWardrobe();
     else if (awardsOpen) closeAwards();
+    else if (privacyOpen) closePrivacy();
   }
 
-  // Удерживаем Tab внутри открытого диалога (мастерская/достижения).
+  // Удерживаем Tab внутри открытого диалога (мастерская/достижения/данные).
   function trapCollectionFocus(e) {
-    const root = wardrobeOpen ? wardrobeEl : awardsEl;
+    const root = wardrobeOpen ? wardrobeEl : (awardsOpen ? awardsEl : (privacyOpen ? privacyEl : null));
     if (!root) return;
     const items = Array.from(root.querySelectorAll('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'))
       .filter((el) => el.getClientRects().length > 0 && !el.closest('.is-hidden'));
@@ -1934,13 +1981,43 @@
     }
   }
 
+  function selectShopTab(name, shouldFocus) {
+    if (!name || !shopTabsEl) return;
+    const tab = Array.from(shopTabsEl.querySelectorAll('.shop-tab')).find((t) => t.dataset.tab === name);
+    if (!tab) return;
+    if (shopTab !== name) {
+      shopTab = name;
+      Sound.click();
+      renderWardrobe();
+    }
+    if (shouldFocus) {
+      try { tab.focus({ preventScroll: true }); } catch (e) { /* старые браузеры */ }
+    }
+  }
+
   function onShopTabClick(e) {
     const tab = e.target.closest ? e.target.closest('.shop-tab') : null;
     if (!tab || !tab.dataset.tab) return;
     if (shopTab === tab.dataset.tab) return;
-    shopTab = tab.dataset.tab;
-    Sound.click();
-    renderWardrobe();
+    selectShopTab(tab.dataset.tab, false);
+  }
+
+  function onShopTabsKeydown(e) {
+    if (!shopTabsEl) return;
+    const current = e.target && e.target.closest ? e.target.closest('.shop-tab') : null;
+    if (!current) return;
+    const tabs = Array.from(shopTabsEl.querySelectorAll('.shop-tab'));
+    const idx = tabs.indexOf(current);
+    if (idx < 0) return;
+    let next = null;
+    if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+    else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+    else if (e.key === 'Home') next = tabs[0];
+    else if (e.key === 'End') next = tabs[tabs.length - 1];
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (next) selectShopTab(next.dataset.tab, true);
   }
 
   function togglePause() {
@@ -3075,11 +3152,15 @@
   btnMute.addEventListener('click', (e) => { e.stopPropagation(); btnMute.blur(); toggleMute(); });
   btnWardrobe.addEventListener('click', () => { btnWardrobe.blur(); openWardrobe(); });
   btnAwards.addEventListener('click', () => { btnAwards.blur(); openAwards(); });
+  if (btnPrivacy) btnPrivacy.addEventListener('click', (e) => { e.stopPropagation(); btnPrivacy.blur(); openPrivacy(); });
+  if (btnPrivacyClose) btnPrivacyClose.addEventListener('click', (e) => { e.stopPropagation(); btnPrivacyClose.blur(); closePrivacy(); });
+  if (btnPrivacyDone) btnPrivacyDone.addEventListener('click', (e) => { e.stopPropagation(); btnPrivacyDone.blur(); closePrivacy(); });
   btnWardrobeClose.addEventListener('click', (e) => { e.stopPropagation(); btnWardrobeClose.blur(); closeWardrobe(); });
   btnWardrobeDone.addEventListener('click', (e) => { e.stopPropagation(); btnWardrobeDone.blur(); closeWardrobe(); });
   btnAwardsClose.addEventListener('click', (e) => { e.stopPropagation(); btnAwardsClose.blur(); closeAwards(); });
   btnAwardsDone.addEventListener('click', (e) => { e.stopPropagation(); btnAwardsDone.blur(); closeAwards(); });
   if (shopTabsEl) shopTabsEl.addEventListener('click', onShopTabClick);
+  if (shopTabsEl) shopTabsEl.addEventListener('keydown', onShopTabsKeydown);
   skinGridEl.addEventListener('click', onSkinGridClick);
   if (btnAnalytics) {
     btnAnalytics.addEventListener('click', (e) => {
@@ -3097,9 +3178,9 @@
     // Разблокируем звук прямо в жесте — до того, как кнопка запустит игру.
     Sound.unlock();
     const t = e.target;
-    if (t && t.closest && t.closest('button')) return;
+    if (t && t.closest && t.closest('button, a, summary, input, select, textarea, label')) return;
     if (state === 'menu') {
-      if (wardrobeOpen || awardsOpen) return;
+      if (wardrobeOpen || awardsOpen || privacyOpen) return;
       e.preventDefault();
       startGame();
     } else if (state === 'playing') {
@@ -3118,7 +3199,7 @@
     Sound.unlock();
     const code = e.code;
     if (code === 'KeyM') { toggleMute(); return; }
-    if (wardrobeOpen || awardsOpen) {
+    if (wardrobeOpen || awardsOpen || privacyOpen) {
       if (code === 'Tab') { trapCollectionFocus(e); return; }
       if (code === 'Escape' || code === 'KeyP') {
         e.preventDefault();
@@ -3138,7 +3219,7 @@
     const isFlapKey = code === 'Space' || code === 'ArrowUp' || code === 'KeyW' || code === 'Enter';
     if (!isFlapKey) return;
     const t = e.target;
-    if (t && t.tagName === 'BUTTON' && (code === 'Space' || code === 'Enter')) return; // пусть кнопка нажмётся сама
+    if (t && t.closest && t.closest('button, a, summary, input, select, textarea, label') && (code === 'Space' || code === 'Enter')) return;
     e.preventDefault();
     primaryAction();
   });
@@ -3266,7 +3347,7 @@
     flap() { flap(); },
     pause() { pauseGame(); },
     resume() { resumeGame(); },
-    forceDie() { die('debug'); },
+    forceDie(cause) { die(cause || 'debug'); },
     goMenu() { returnToMenu(); },
     toggleMute() { toggleMute(); },
     setDebugSeed(n) { debugSeed = (n === null || n === undefined) ? null : (n >>> 0); }

@@ -4,13 +4,13 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
-foreach ($f in @('game.js', 'analytics.js', 'analytics-config.js', 'analytics/server.mjs', 'tests/cdp.mjs')) {
+foreach ($f in @('game.js', 'analytics.js', 'analytics-config.js', 'analytics/server.mjs', 'tools/analytics-archive-maintenance.mjs', 'tests/cdp.mjs')) {
     node --check $f
     if ($LASTEXITCODE -ne 0) { throw "Syntax check failed: $f" }
 }
 
 # site-live checks the production deployment and is intentionally not part of CI.
-$tests = @('interactions', 'music', 'mobile-audio', 'mobile', 'progress', 'shop', 'menu-return', 'web-game', 'playthrough', 'analytics', 'site-auth', 'visual')
+$tests = @('archive-maintenance', 'privacy-a11y', 'interactions', 'music', 'mobile-audio', 'mobile', 'progress', 'shop', 'menu-return', 'web-game', 'playthrough', 'analytics', 'site-auth', 'visual')
 foreach ($t in $tests) {
     Write-Host "=== $t ==="
     node "tests/$t.mjs"

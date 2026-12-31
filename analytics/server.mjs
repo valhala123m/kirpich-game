@@ -125,12 +125,28 @@ const startedAt = Date.now();
 const SAFE_ID = /^[A-Za-z0-9_-]{4,80}$/;
 const EVENT_NAME = /^[a-z][a-z0-9_]{1,40}$/;
 
+// Старые клиенты (до 1.7.0) ещё могут присылать эти поля. Сервер обязан
+// отбрасывать их на входе, чтобы IP/гео/fingerprint не попадали в архив даже
+// при работе устаревшей копии игры.
+const LEGACY_PII_FIELDS = new Set([
+  'net', 'arch', 'platform', 'languages', 'timezone', 'timezoneOffsetMin',
+  'screen', 'screenAvailable', 'pixelRatio', 'window', 'cores', 'memoryGb',
+  'touch', 'online', 'userAgent', 'orientation', 'colorDepth', 'pixelDepth',
+  'pointerCoarse', 'hover', 'gpu', 'connection', 'cookieEnabled', 'doNotTrack',
+  'webdriver', 'cookies', 'webgpu', 'clientHints', 'battery', 'model',
+  'osVersion', 'archHint', 'bitness', 'effectiveType', 'userAgentData',
+  'platformVersion', 'fullVersionList', 'brands', 'maxTextureSize',
+  'shadingLanguage', 'webgl', 'dimensions'
+]);
+
 function sanitizeProps(p) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return {};
   try {
     const raw = JSON.stringify(p);
     if (raw.length > 20000) return { _truncated: true };
-    return JSON.parse(raw);
+    const clean = JSON.parse(raw);
+    for (const key of LEGACY_PII_FIELDS) delete clean[key];
+    return clean;
   } catch (e) { return {}; }
 }
 
@@ -142,7 +158,7 @@ function shortId(install) {
 function describeEvent(name, props) {
   switch (name) {
     case 'app_open':
-      return [props.os, props.browser, props.arch, props.screen, props.language, props.timezone].filter(Boolean).join(' · ') +
+      return [props.os, props.browser, props.shell, props.language, props.locale, props.deviceKind].filter(Boolean).join(' · ') +
         (props.newInstall ? ' · НОВЫЙ ИГРОК' : '');
     case 'game_start':
       return `попытка №${props.attempt ?? '?'}${props.restart ? ' (restart)' : ''}`;
@@ -151,12 +167,14 @@ function describeEvent(name, props) {
     case 'session_end':
       return `попыток=${props.attempts ?? 0}, лучший=${props.best ?? 0}, в игре=${props.playMs != null ? Math.round(props.playMs / 1000) + ' с' : '?'}`;
     default:
-      return Object.keys(props || {}).slice(0, 5).map((k) => `${k}=${typeof props[k] === 'object' ? JSON.stringify(props[k]) : props[k]}`).join(', ');
+      // Не пишем значения неизвестных props в журнал: там может оказаться
+      // что угодно, включая персональные данные от старого/чужого клиента.
+      return Object.keys(props || {}).slice(0, 5).join(', ');
   }
 }
 
 /** Разбирает конверт {app:'kirpich', install, events:[...]} и сохраняет новые события. */
-function ingestEnvelope(env, client) {
+function ingestEnvelope(env) {
   if (!env || env.app !== 'kirpich' || !Array.isArray(env.events)) { skipped++; return { added: 0, duplicates: 0 }; }
   const install = SAFE_ID.test(String(env.install || '')) ? String(env.install) : 'unknown';
   const now = Date.now();
@@ -186,33 +204,6 @@ function ingestEnvelope(env, client) {
     if (record.name !== 'resume') console.log(`[${new Date().toLocaleTimeString('ru-RU')}] ${shortId(install)} ${record.name}: ${describeEvent(record.name, record.props)}`);
   }
   return { added, duplicates: dup };
-}
-
-/* ---------- Сведения о сети клиента (без хранения полного IP) ---------- */
-function maskIp(raw) {
-  let ip = String(raw || '').trim();
-  if (ip.startsWith('::ffff:')) ip = ip.slice(7);
-  if (!ip) return '';
-  if (ip === '::1') return '::1 (локально)';
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) {
-    const p = ip.split('.');
-    if (p[0] === '127') return '127.0.0.x (локально)';
-    return p[0] + '.' + p[1] + '.x.x';
-  }
-  const groups = ip.split(':').filter(Boolean);
-  return groups.slice(0, 3).join(':') + '::x';
-}
-
-function clientInfo(req) {
-  const h = req.headers || {};
-  const forwarded = String(h['cf-connecting-ip'] || h['x-forwarded-for'] || h['x-real-ip'] || '').split(',')[0].trim();
-  const ip = forwarded || (req.socket && req.socket.remoteAddress) || '';
-  const country = String(h['cf-ipcountry'] || '').toUpperCase();
-  return {
-    ip: maskIp(ip),
-    country: /^[A-Z0-9]{2}$/.test(country) && country !== 'XX' ? country : '',
-    city: String(h['cf-city'] || '').slice(0, 60)
-  };
 }
 
 /* ---------- HTTP ---------- */
@@ -346,7 +337,7 @@ async function handleCollect(req, res, url) {
     return;
   }
   quota.events += env.events.length;
-  const result = ingestEnvelope(env, clientInfo(req));
+  const result = ingestEnvelope(env);
   sendJson(res, 200, { ok: true, added: result.added, duplicates: result.duplicates }, cors);
 }
 
@@ -371,26 +362,18 @@ function csvCell(value) {
 }
 
 function buildCsv() {
-  const cols = ['time_iso', 'time_ms', 'player', 'session', 'event', 'score', 'best', 'cause', 'rank', 'new_record', 'flaps', 'duration_ms', 'first_flap_ms', 'pauses', 'attempt', 'os', 'browser', 'shell', 'language', 'timezone', 'screen', 'cores', 'memory_gb', 'ip_masked', 'country', 'device_kind', 'os_version', 'gpu_vendor', 'gpu_renderer', 'webgpu', 'arch_hint', 'bitness', 'model', 'battery', 'effective_type', 'ip_public', 'country_name', 'region', 'city', 'isp', 'asn', 'domain', 'postal', 'latitude', 'longitude', 'cookies_enabled', 'cookie_first_party_written', 'cookie_names', 'cookie_store_api', 'install_source', 'game_version', 'props_json'];
+  const cols = ['time_iso', 'time_ms', 'player', 'session', 'event', 'score', 'best', 'cause', 'rank', 'new_record', 'flaps', 'duration_ms', 'first_flap_ms', 'pauses', 'attempt', 'os', 'browser', 'shell', 'language', 'locale', 'device_kind', 'reduced_motion', 'mobile', 'new_install', 'install_source', 'first_seen_at', 'game_version', 'props_json'];
   const lines = [cols.join(';')];
   const sorted = Array.from(events.values()).sort((a, b) => a.ts - b.ts);
   for (const ev of sorted) {
     const p = ev.props || {};
-    const net = ev.net || {};
-    const hints = p.clientHints || {}, pubNet = p.net || {}, gpu = p.gpu || {}, wg = p.webgpu || {}, bat = p.battery || {}, conn = p.connection || {}, ck = p.cookies || {};
     const pick = (k) => (p[k] === undefined || p[k] === null ? '' : p[k]);
     lines.push([
       new Date(ev.ts).toISOString(), ev.ts, ev.install, ev.session, ev.name,
       pick('score'), pick('best'), pick('cause'), pick('rank'), pick('newRecord'), pick('flaps'), pick('durationMs'), pick('firstFlapMs'), pick('pauses'), pick('attempt'),
-      pick('os'), pick('browser'), pick('shell'), pick('language'), pick('timezone'), pick('screen'), pick('cores'), pick('memoryGb'), net.ip || '', net.country || '',
-      pick('deviceKind'), hints.platformVersion || '', gpu.vendor || '', gpu.renderer || '', [wg.vendor, wg.architecture, wg.device].filter(Boolean).join(' '),
-      hints.architecture || '', hints.bitness || '', hints.model || '',
-      bat.levelPercent !== undefined ? bat.levelPercent + '%' + (bat.charging ? ' (заряжается)' : '') : '',
-      conn.effectiveType || '', pubNet.ip || '', pubNet.country || '', pubNet.region || '', pubNet.city || '', pubNet.isp || '', pubNet.asn || '', pubNet.domain || '',
-      pubNet.postal || '', pubNet.latitude ?? '', pubNet.longitude ?? '',
-      ck.enabled === undefined ? '' : (ck.enabled ? 'да' : 'нет'), ck.firstPartyWritten === undefined ? '' : (ck.firstPartyWritten ? 'да' : 'нет'), (ck.names || []).join(' '), ck.cookieStoreApi === undefined ? '' : (ck.cookieStoreApi ? 'да' : 'нет'), p.installSource || '',
-      ev.game || '',
-      p
+      pick('os'), pick('browser'), pick('shell'), pick('language'), pick('locale'),
+      pick('deviceKind'), pick('reducedMotion'), pick('mobile'), pick('newInstall'), pick('installSource'), pick('firstSeenAt'),
+      ev.game || '', p
     ].map(csvCell).join(';'));
   }
   return '\uFEFF' + lines.join('\r\n') + '\r\n';
@@ -525,7 +508,7 @@ async function handleLogin(req, res) {
     return;
   }
   loginFailures.delete(clientIp(req));
-  const remember = !data || data.remember !== false;
+  const remember = !!(data && data.remember === true);
   const ttl = remember ? SESSION_TTL_SEC : 12 * 3600;
   const token = makeSessionToken(ttl);
   res.setHeader('Set-Cookie', sessionCookieHeader(req, token, remember ? ttl : null));
@@ -542,6 +525,40 @@ const GAME_FILES = {
   'analytics.js': ['analytics.js', 'application/javascript; charset=utf-8'],
   'analytics-config.js': ['analytics-config.js', 'application/javascript; charset=utf-8']
 };
+
+// Публичные страницы политики и доступности. HTML самодостаточен: только
+// встроенные стили, без скриптов; поэтому CSP разрешает только style-src.
+const LEGAL_PAGES = {
+  '/privacy/': 'privacy.html',
+  '/accessibility/': 'accessibility.html'
+};
+const LEGAL_REDIRECTS = { '/privacy': '/privacy/', '/accessibility': '/accessibility/' };
+const LEGAL_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const legalDir = existsSync(join(HERE, 'legal')) ? join(HERE, 'legal') : join(ROOT, 'legal');
+
+function handleLegalPage(req, res, path) {
+  if (Object.prototype.hasOwnProperty.call(LEGAL_REDIRECTS, path)) {
+    res.writeHead(301, { ...securityHeaders(null), 'Location': LEGAL_REDIRECTS[path], 'Cache-Control': 'no-store' });
+    res.end(req.method === 'HEAD' ? undefined : 'Страница переехала.');
+    return true;
+  }
+  if (!Object.prototype.hasOwnProperty.call(LEGAL_PAGES, path)) return false;
+  let data;
+  try { data = readFileSync(join(legalDir, LEGAL_PAGES[path])); }
+  catch (e) {
+    res.writeHead(404, { ...securityHeaders(null), 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end('Страница пока не опубликована.');
+    return true;
+  }
+  res.writeHead(200, {
+    ...securityHeaders(LEGAL_CSP),
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': data.length,
+    'Cache-Control': 'no-cache'
+  });
+  res.end(req.method === 'HEAD' ? undefined : data);
+  return true;
+}
 
 function handleGameAsset(req, res, path) {
   if (path === '/play') {
@@ -608,6 +625,7 @@ const adminServer = http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method not allowed' }); return; }
 
     if (handleGameAsset(req, res, path)) return;
+    if (handleLegalPage(req, res, path)) return;
 
     const needsAdmin = path === '/api/stats' || path === '/api/export.json' || path === '/api/export.csv';
     if (needsAdmin && !isAdmin(req)) {
@@ -629,7 +647,7 @@ const adminServer = http.createServer((req, res) => {
     }
 
     if (path === '/api/health') {
-      sendJson(res, 200, { ok: true, events: events.size, lastEventAt: lastEventAt || null, startedAt });
+      sendJson(res, 200, { ok: true });
       return;
     }
 
