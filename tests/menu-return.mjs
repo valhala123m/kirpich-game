@@ -35,7 +35,7 @@ try {
   await browser.goto();
   await sleep(600);
   let s = await snap();
-  check('стартовая версия 1.7.1: кнопки «В меню» скрыты вместе с экранами', s.state === 'menu' && s.ui.startVisible && !(await visible('#btnMenu')) && !(await visible('#btnPauseMenu')) && (await browser.eval("document.querySelector('.build-line').textContent.includes('1.7.1')")) === true);
+  check('стартовая версия 1.7.2: кнопки «В меню» скрыты вместе с экранами', s.state === 'menu' && s.ui.startVisible && !(await visible('#btnMenu')) && !(await visible('#btnPauseMenu')) && (await browser.eval("document.querySelector('.build-line').textContent.includes('1.7.2')")) === true);
 
   // 1. Экран поражения: кнопка «В меню» и Escape.
   await browser.eval('window.__brickGame.setDebugSeed(7); window.__brickGame.start(); true');

@@ -67,7 +67,7 @@ try {
   let s = await browser.eval('window.__brickGame.snapshot()');
   const meta = await browser.eval(`(() => ({ href: location.href, title: document.title, protocol: location.protocol, analyticsOff: window.KirpichAnalytics ? window.KirpichAnalytics.preference === false && window.KirpichAnalytics.enabled === false : null, secure: window.isSecureContext, storage: (() => { try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); return true; } catch (e) { return false; } })() }))()`);
   const buildLine = await browser.eval("document.querySelector('.build-line') ? document.querySelector('.build-line').textContent : ''");
-  check('игра открывается в браузере по HTTPS на /play/ (сборка 1.7.1)', s.state === 'menu' && meta.href === PAGE && meta.protocol === 'https:' && meta.secure === true && buildLine.includes('1.7.1'), { ...meta, buildLine });
+  check('игра открывается в браузере по HTTPS на /play/ (сборка 1.7.2)', s.state === 'menu' && meta.href === PAGE && meta.protocol === 'https:' && meta.secure === true && buildLine.includes('1.7.2'), { ...meta, buildLine });
   check('на сайте чистый старт: классика, 1/9 обликов, 0 кирпичиков, 0/10 достижений', s.activeSkin === 'classic' && s.unlockedSkins.length === 1 && s.ui.skinCount === '1/9' && s.ui.menuCoins === '0' && s.ui.awardsCount === '0/10' && meta.storage && meta.analyticsOff, { skin: s.activeSkin, skinCount: s.ui.skinCount, coins: s.ui.menuCoins, awards: s.ui.awardsCount });
   mkdirSync('screenshots', { recursive: true });
   await browser.shot('screenshots/site-play-menu.png');
