@@ -1,6 +1,6 @@
 # Выпуск релиза и цепочка поставок
 
-**Итоговый статус аудита и остаточного риска:** [final-checklist-1.7.0.md](audit/kirpich/final-checklist-1.7.0.md).
+**Итоговый статус аудита и остаточного риска:** [final-checklist-1.7.1.md](audit/kirpich/final-checklist-1.7.1.md).
 
 ## Что уже автоматизировано в репозитории
 
@@ -27,8 +27,8 @@
 
 | Трек | Сейчас | Что нужно до заявления уровня |
 |---|---|---|
-| Source | публичный GitHub-репозиторий, тег `v1.7.0`; `main` защищена: обязательный чек `quality` (strict), запрет force-push/удаления/нелинейной истории, `enforce_admins`, required conversation resolution; secret scanning и push protection включены. Required approving review отключён: единственный мейнтейнер | при появлении второго мейнтейнера включить независимое ревью; подписанные коммиты и полный SLSA Source |
-| Build | CI run `52580281114` и Release run `52580285272` — success; GitHub OIDC/Sigstore-аттестация проверена `gh attestation verify` (exit 0) для exe/zip/SBOM/provenance; финальные артефакты в `dist/` — CI-сборки | для более строгого уровня — изолированный builder и независимый контроль релизного процесса; локальный `provenance.json` остаётся неподписанным (`isAttested:false`) и сам по себе не является SLSA-аттестацией |
+| Source | публичный GitHub-репозиторий, тег `v1.7.1`; `main` защищена: обязательный чек `quality` (strict), запрет force-push/удаления/нелинейной истории, `enforce_admins`, required conversation resolution; secret scanning и push protection включены. Required approving review отключён: единственный мейнтейнер | при появлении второго мейнтейнера включить независимое ревью; подписанные коммиты и полный SLSA Source |
+| Build | CI run `52924468652` и Release run `52924492861` — success; GitHub OIDC/Sigstore-аттестация проверена `gh attestation verify` (exit 0) для exe/zip/SBOM/provenance; финальные артефакты 1.7.1 в `dist/` — CI-сборки | для более строгого уровня — изолированный builder и независимый контроль релизного процесса; локальный `provenance.json` остаётся неподписанным (`isAttested:false`) и сам по себе не является SLSA-аттестацией |
 | Dependencies | версия WebView2 SDK закреплена, SHA-512 сверяется; CycloneDX 1.5 SBOM создаётся в CI и входит в аттестованные артефакты (подпись проверена) | проверить зеркало NuGet как источник зависимости и политику обновлений SDK |
 
 ### Итог первого реального выпуска (29.12.2026)
@@ -41,6 +41,15 @@
 - Первый приватный запуск Release (`52575873199`, attempt 1) ожидаемо остановился на аттестации; после перевода репозитория в публичный и перезапуска шаг прошёл. CI первых попыток выявил и помог исправить две тестовые нестабильности (локаль `en-US`, скорость установки автоигрока после рестарта) и перезапись отслеживаемых скриншотов тестами.
 - **Authenticode-подпись `.exe` по-прежнему отсутствует**: сертификат УЦ не выдавался. GitHub-аттестация подтверждает происхождение и целостность сборки, но не заменяет подпись издателя Windows.
 - **Защита репозитория включена (29.12.2026):** branch protection для `main` — required status check `quality` (strict), `enforce_admins=true`, required linear history, запреты force-push и удаления, required conversation resolution; secret scanning и secret scanning push protection — `enabled`. Required approving review намеренно не включён: у репозитория один владелец-аккаунт, и он не смог бы мержить собственные изменения; для solo-репозитория это осознанное исключение.
+
+### Выпуск 1.7.1 (31.12.2026)
+
+- Тег `v1.7.1` указывает на `38d3d9c` (PR №3). CI run `52924468652` и Release run `52924492861` — success; шаг аттестации и выгрузка артефактов прошли.
+- `gh attestation verify` — exit 0 для `Кирпич.exe`, `Кирпич-v1.7.1.zip`, `sbom.cdx.json`, `provenance.json`; провенанс: `gitCommit=38d3d9c…`, `gitDirty=no`. `.exe` SHA-256 `c0205faf84cd086e19dc723ffa1a99c32756a73947ecef71559e45b5b77deb2d`; zip — `f5e25d3c30b41158913a0310ddc4edcaec1fa3640167eb5d2136e252af54ab81`.
+- CI-собранный `.exe` проверен самопроверкой: `ok=True, collectionsOk=True, playingOk=True, overOk=True, pause=true:playing`.
+- Публикация на сайте: stamp `20261231-074332`; `/play/` версии 1.7.1, `/privacy/` и `/accessibility/` — 200; `site-live` — 15/15; сервис и таймер `kirpich-analytics-archive.timer` активны.
+- Архив: 299 событий / 228 159 байт → 299 событий / 97 385 байт; 296 событий обезличено, удалено 294 top-level `net`; бэкап до очистки уничтожен, повторный dry-run — `eventsScrubbed: 0`.
+- Остаются P1: внешняя юридическая проверка согласия, Authenticode-подпись `.exe`, полная невизуальная доступность. Полный реестр — [final-checklist-1.7.1.md](audit/kirpich/final-checklist-1.7.1.md).
 
 ## Ограничения
 

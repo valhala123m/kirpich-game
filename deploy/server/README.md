@@ -259,7 +259,7 @@ Permissions-Policy/COOP/CORP добавлены на `/play/`, CSS/JS, `/`, `/ap
 `Кирпич.exe 1.7.0` — `ok: true`, `collectionsOk: true`, `playingOk: true`,
 `overOk: true`; exe 1 240 576 байт, ещё не подписан (следующий шаг SSDF/SLSA).
 
-Версия 1.7.1 — очистка данных и доступность:
+Версия 1.7.1 — очистка данных и доступность (выполнено 31.12.2026, stamp `20261231-074332`):
 заменены `game/`, `server.mjs`, `dashboard.html`; добавлены `/privacy/` и
 `/accessibility/` (папка `/opt/kirpich-analytics/legal/`), скрипт обслуживания
 `/opt/kirpich-analytics/archive-maintenance.mjs` и systemd-таймер
@@ -323,3 +323,16 @@ curl -fsS http://127.0.0.1:8796/accessibility/ | head -c 120
 ничего не меняет. После обезличивания не сохраняйте резервные копии старого
 архива с IP/гео: они снова создадут риск хранения. Подробности и тесты —
 в [PRIVACY.md](../../PRIVACY.md) и [ACCESSIBILITY.md](../../ACCESSIBILITY.md).
+
+Фактический результат развёртывания 1.7.1: сервис `kirpich-analytics` и таймер
+`kirpich-analytics-archive.timer` активны; `/api/health` отдаёт `{"ok":true}`;
+`/privacy/` и `/accessibility/` — 200. Боевой `tests/site-live.mjs` — 15/15:
+пять файлов игры совпали по SHA-256, версия в меню 1.7.1, диалог «о данных»
+открывается с фокусом, мастерская и полёт работают. Архив до обезличивания
+содержал 299 событий / 228 159 байт; после — 299 событий / 97 385 байт,
+296 событий изменено, 294 top-level `net` удалено, повторный dry-run дал
+`eventsScrubbed: 0`. Резервная копия `/root/kirpich-events.pre-scrub-20261231.jsonl`
+уничтожена `shred -u`; других копий архива в `/root`, `/opt`, `/var/lib`, `/tmp`
+не найдено. Подробности — в
+[audit/kirpich/remediation-1.7.1.md](../../audit/kirpich/remediation-1.7.1.md)
+и [audit/kirpich/evidence/archive-sanitization-1.7.1.json](../../audit/kirpich/evidence/archive-sanitization-1.7.1.json).

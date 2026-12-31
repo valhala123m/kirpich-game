@@ -6,7 +6,7 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "nodes": 17,
+        "nodes": 18,
         "targets": [
           [
             ".kicker"
@@ -47,8 +47,70 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 59
+    "passes": 33,
+    "inapplicable": 58
+  },
+  "desktop-privacy": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 13,
+        "targets": [
+          [
+            "#privacyTitle"
+          ],
+          [
+            ".privacy-copy > p:nth-child(1)"
+          ],
+          [
+            "p:nth-child(1) > b"
+          ],
+          [
+            ".privacy-copy > p:nth-child(2)"
+          ],
+          [
+            "p:nth-child(2) > b"
+          ],
+          [
+            ".privacy-copy > p:nth-child(3)"
+          ],
+          [
+            "p:nth-child(3) > b"
+          ],
+          [
+            ".privacy-copy > p:nth-child(4)"
+          ],
+          [
+            "p:nth-child(4) > b"
+          ],
+          [
+            "a:nth-child(1)"
+          ],
+          [
+            ".privacy-links > span[aria-hidden=\"true\"]"
+          ],
+          [
+            "a:nth-child(3)"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnPrivacyClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 35,
+    "inapplicable": 55
   },
   "desktop-workshop-skins": {
     "violations": [],
@@ -106,8 +168,8 @@
         ]
       }
     ],
-    "passes": 35,
-    "inapplicable": 55
+    "passes": 37,
+    "inapplicable": 53
   },
   "desktop-workshop-accessories": {
     "violations": [],
@@ -150,8 +212,8 @@
         ]
       }
     ],
-    "passes": 34,
-    "inapplicable": 56
+    "passes": 36,
+    "inapplicable": 54
   },
   "desktop-workshop-trails": {
     "violations": [],
@@ -191,8 +253,8 @@
         ]
       }
     ],
-    "passes": 34,
-    "inapplicable": 56
+    "passes": 36,
+    "inapplicable": 54
   },
   "desktop-awards": {
     "violations": [],
@@ -253,8 +315,8 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 58
+    "passes": 33,
+    "inapplicable": 57
   },
   "desktop-pause": {
     "violations": [],
@@ -274,8 +336,8 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 59
+    "passes": 33,
+    "inapplicable": 58
   },
   "desktop-gameover": {
     "violations": [],
@@ -325,8 +387,8 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 59
+    "passes": 33,
+    "inapplicable": 58
   },
   "mobile-menu": {
     "violations": [],
@@ -335,7 +397,7 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "nodes": 13,
+        "nodes": 14,
         "targets": [
           [
             ".title-main"
@@ -376,8 +438,70 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 59
+    "passes": 33,
+    "inapplicable": 58
+  },
+  "mobile-privacy": {
+    "violations": [],
+    "incomplete": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 13,
+        "targets": [
+          [
+            "#privacyTitle"
+          ],
+          [
+            ".privacy-copy > p:nth-child(1)"
+          ],
+          [
+            "p:nth-child(1) > b"
+          ],
+          [
+            ".privacy-copy > p:nth-child(2)"
+          ],
+          [
+            "p:nth-child(2) > b"
+          ],
+          [
+            ".privacy-copy > p:nth-child(3)"
+          ],
+          [
+            "p:nth-child(3) > b"
+          ],
+          [
+            ".privacy-copy > p:nth-child(4)"
+          ],
+          [
+            "p:nth-child(4) > b"
+          ],
+          [
+            "a:nth-child(1)"
+          ],
+          [
+            ".privacy-links > span[aria-hidden=\"true\"]"
+          ],
+          [
+            "a:nth-child(3)"
+          ]
+        ]
+      },
+      {
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "nodes": 1,
+        "targets": [
+          [
+            "#btnPrivacyClose"
+          ]
+        ]
+      }
+    ],
+    "passes": 35,
+    "inapplicable": 55
   },
   "mobile-workshop-skins": {
     "violations": [],
@@ -435,8 +559,8 @@
         ]
       }
     ],
-    "passes": 34,
-    "inapplicable": 56
+    "passes": 36,
+    "inapplicable": 54
   },
   "mobile-workshop-accessories": {
     "violations": [],
@@ -479,8 +603,8 @@
         ]
       }
     ],
-    "passes": 34,
-    "inapplicable": 56
+    "passes": 36,
+    "inapplicable": 54
   },
   "mobile-awards": {
     "violations": [],
@@ -541,8 +665,8 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 58
+    "passes": 33,
+    "inapplicable": 57
   },
   "mobile-pause": {
     "violations": [],
@@ -562,8 +686,8 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 59
+    "passes": 33,
+    "inapplicable": 58
   },
   "mobile-gameover": {
     "violations": [],
@@ -613,7 +737,7 @@
         ]
       }
     ],
-    "passes": 32,
-    "inapplicable": 59
+    "passes": 33,
+    "inapplicable": 58
   }
 }

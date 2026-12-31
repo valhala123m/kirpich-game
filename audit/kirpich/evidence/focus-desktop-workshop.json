@@ -1,22 +1,7 @@
 [
   {
     "tag": "button",
-    "id": "btnWardrobeClose",
-    "cls": "collection-close",
-    "text": "Закрыть мастерскую",
-    "outline": "solid 3px rgb(255, 255, 255)",
-    "boxShadow": true,
-    "rect": [
-      922,
-      60,
-      38,
-      38
-    ],
-    "hiddenByAncestor": false
-  },
-  {
-    "tag": "button",
-    "id": "",
+    "id": "tabSkins",
     "cls": "shop-tab is-active",
     "text": "Облики 1/9",
     "outline": "solid 2px rgb(46, 42, 74)",
@@ -25,36 +10,6 @@
       561,
       187,
       95,
-      25
-    ],
-    "hiddenByAncestor": false
-  },
-  {
-    "tag": "button",
-    "id": "",
-    "cls": "shop-tab",
-    "text": "Аксессуары 0/3",
-    "outline": "solid 2px rgb(46, 42, 74)",
-    "boxShadow": false,
-    "rect": [
-      663,
-      187,
-      122,
-      25
-    ],
-    "hiddenByAncestor": false
-  },
-  {
-    "tag": "button",
-    "id": "",
-    "cls": "shop-tab",
-    "text": "Следы 0/2",
-    "outline": "solid 2px rgb(46, 42, 74)",
-    "boxShadow": false,
-    "rect": [
-      791,
-      187,
-      88,
       25
     ],
     "hiddenByAncestor": false
@@ -144,6 +99,51 @@
     "rect": [
       726,
       538,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked is-shop",
+    "text": "Купить · 45 Мраморный Не хватает 45",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      495,
+      679,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked is-shop",
+    "text": "Купить · 55 Ржавый Не хватает 55",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      726,
+      679,
+      219,
+      147
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "cls": "skin-card is-locked is-shop",
+    "text": "Купить · 90 Неоновый Не хватает 90",
+    "outline": "solid 3px rgb(46, 42, 74)",
+    "boxShadow": true,
+    "rect": [
+      495,
+      672,
       219,
       147
     ],

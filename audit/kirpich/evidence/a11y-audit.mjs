@@ -78,6 +78,12 @@ try {
   save('focus-desktop-menu.json', menuTabs);
   console.log('MENU TAB ORDER:'); menuTabs.forEach((f, i) => console.log(`  ${i+1}. ${f.tag} ${f.id || ''} "${f.text}" outline=${f.outline} boxShadow=${f.boxShadow} hidden=${f.hiddenByAncestor} rect=${f.rect}`));
 
+  // Диалог «о данных»
+  await browser.eval("document.getElementById('btnPrivacy').click(); true"); await sleep(350);
+  await browser.shot(SHOTS + 'game-desktop-privacy.png');
+  AXE_ALL['desktop-privacy'] = await AXE(); reportAxe('DESKTOP PRIVACY DIALOG', AXE_ALL['desktop-privacy']);
+  await browser.eval("document.getElementById('btnPrivacyDone').click(); true"); await sleep(300);
+
   // Мастерская через клавиатурное открытие: фокус на кнопке и click
   await browser.eval("const b=document.getElementById('btnWardrobe'); b.focus(); b.click(); true");
   await sleep(350);
@@ -129,6 +135,11 @@ try {
   console.log('MOBILE MENU small targets (<44px):', JSON.stringify(small));
   let tiny = await textSizes(); save('text-sizes-mobile-menu.json', tiny);
   console.log('MOBILE MENU tiny text count=', tiny.length, JSON.stringify(tiny.slice(0, 18)));
+  await browser.eval("document.getElementById('btnPrivacy').click(); true"); await sleep(350);
+  await browser.shot(SHOTS + 'game-mobile-privacy.png');
+  AXE_ALL['mobile-privacy'] = await AXE(); reportAxe('MOBILE PRIVACY DIALOG', AXE_ALL['mobile-privacy']);
+  save('targets-mobile-privacy.json', await targets());
+  await browser.eval("document.getElementById('btnPrivacyDone').click(); true"); await sleep(300);
   await browser.eval("document.getElementById('btnWardrobe').click(); true"); await sleep(400);
   await browser.shot(SHOTS + 'game-mobile-workshop.png');
   AXE_ALL['mobile-workshop-skins'] = await AXE(); reportAxe('MOBILE WORKSHOP / SKINS', AXE_ALL['mobile-workshop-skins']);

@@ -30,7 +30,7 @@ try {
   check('на сайте лежат ровно те же 5 файлов игры, что и локально (sha256)', filesOk, fileSummary);
   const livePage = await fetch(PAGE);
   const pageText = await livePage.text();
-  check('HTML на /play/ содержит новые экраны (гардероб, достижения)', pageText.includes('id="screenWardrobe"') && pageText.includes('id="screenAwards"') && pageText.includes('id="skinGrid"'));
+  check('HTML на /play/ содержит экраны игры, диалог данных и ARIA Tabs', pageText.includes('id="screenWardrobe"') && pageText.includes('id="screenAwards"') && pageText.includes('id="skinGrid"') && pageText.includes('id="btnPrivacy"') && pageText.includes('id="tabSkins"') && pageText.includes('aria-controls="skinGrid"'));
   const lh = livePage.headers, lcsp = lh.get('content-security-policy') || '';
   check('боевой /play/ отдаёт CSP, HSTS, XFO, Permissions Policy и COOP/CORP', lcsp.includes("default-src 'self'") && lcsp.includes("frame-ancestors 'none'") && /max-age=\d+/.test(lh.get('strict-transport-security') || '') && lh.get('x-frame-options') === 'DENY' && lh.get('x-content-type-options') === 'nosniff' && lh.get('referrer-policy') === 'no-referrer' && /geolocation=\(\)/.test(lh.get('permissions-policy') || '') && lh.get('cross-origin-opener-policy') === 'same-origin' && lh.get('cross-origin-resource-policy') === 'same-origin', { csp: lcsp.slice(0, 120), hsts: lh.get('strict-transport-security'), xfo: lh.get('x-frame-options'), coop: lh.get('cross-origin-opener-policy'), corp: lh.get('cross-origin-resource-policy') });
 
@@ -46,9 +46,17 @@ try {
   const admin = await fetch(ORIGIN + '/');
   const adminHtml = await admin.text();
   const stats = await fetch(ORIGIN + '/api/stats');
-  check('админ-панель на / жива, а /api/stats без входа отвечает 401', admin.status === 200 && adminHtml.includes('password') && adminHtml.length > 50000 && stats.status === 401, { adminStatus: admin.status, adminBytes: adminHtml.length, stats: stats.status });
+  check('админ-панель на / жива (без обещаний IP), а /api/stats без входа отвечает 401', admin.status === 200 && adminHtml.includes('password') && adminHtml.includes('Политика данных') && !adminHtml.includes('увидеть, кто запускал приложение, их IP') && stats.status === 401, { adminStatus: admin.status, adminBytes: adminHtml.length, stats: stats.status });
   const health = await (await fetch(ORIGIN + '/api/health')).json();
-  check('сервис аналитики здоров', health.ok === true);
+  check('сервис аналитики здоров, /api/health не отдаёт телеметрию', health.ok === true && Object.keys(health).length === 1, health);
+  const privacy = await fetch(ORIGIN + '/privacy/');
+  const privacyText = await privacy.text();
+  const accessibility = await fetch(ORIGIN + '/accessibility/');
+  const accessibilityText = await accessibility.text();
+  check('боевые страницы политики и доступности открыты и объясняют ограничения', privacy.status === 200 && accessibility.status === 200 &&
+    privacyText.includes('Политика обработки данных') && privacyText.includes('90 дней') &&
+    accessibilityText.includes('не является полностью доступной для незрячих') &&
+    /default-src 'none'/.test(privacy.headers.get('content-security-policy') || ''), { privacy: privacy.status, accessibility: accessibility.status });
 
   // --- 2. Браузер: игра по HTTPS, гардероб и полёт ---
   browser = await launch({ width: 1280, height: 960, dpr: 1, port: 9345 });
@@ -63,6 +71,12 @@ try {
   check('на сайте чистый старт: классика, 1/9 обликов, 0 кирпичиков, 0/10 достижений', s.activeSkin === 'classic' && s.unlockedSkins.length === 1 && s.ui.skinCount === '1/9' && s.ui.menuCoins === '0' && s.ui.awardsCount === '0/10' && meta.storage && meta.analyticsOff, { skin: s.activeSkin, skinCount: s.ui.skinCount, coins: s.ui.menuCoins, awards: s.ui.awardsCount });
   mkdirSync('screenshots', { recursive: true });
   await browser.shot('screenshots/site-play-menu.png');
+  await browser.eval("document.getElementById('btnPrivacy').click(); true");
+  await sleep(320);
+  const privacyUi = await browser.eval("({ open: !document.getElementById('screenPrivacy').classList.contains('is-hidden'), active: document.activeElement && document.activeElement.id, links: Array.from(document.querySelectorAll('#screenPrivacy a')).map((a) => a.href) })");
+  check('на боевом сайте открывается диалог «о данных» с фокусом и ссылками', privacyUi.open && privacyUi.active === 'btnPrivacyClose' && privacyUi.links.includes(ORIGIN + '/privacy/') && privacyUi.links.includes(ORIGIN + '/accessibility/'), privacyUi);
+  await browser.key('Escape', 'Escape');
+  await sleep(350);
 
   await browser.eval("document.getElementById('btnWardrobe').click(); true");
   await sleep(500);

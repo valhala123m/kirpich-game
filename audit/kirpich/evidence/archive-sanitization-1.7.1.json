@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-31",
+  "host": "zakenl2valakas",
+  "file": "/var/lib/kirpich-analytics/events.jsonl",
+  "tool": "tools/analytics-archive-maintenance.mjs",
+  "retentionDays": 90,
+  "before": {
+    "events": 299,
+    "bytes": 228159,
+    "eventsWithLegacyData": 296,
+    "eventsWithTopLevelNet": 294,
+    "eventsWithProfileNet": 72,
+    "expiredEventsRemoved": 0,
+    "removedTopLevelFields": {
+      "net": 294
+    },
+    "removedProfileFields": {
+      "arch": 72,
+      "platform": 72,
+      "languages": 72,
+      "timezone": 72,
+      "screen": 72,
+      "screenAvailable": 72,
+      "pixelRatio": 72,
+      "window": 72,
+      "cores": 72,
+      "memoryGb": 72,
+      "touch": 72,
+      "online": 72,
+      "userAgent": 72,
+      "net": 72,
+      "orientation": 71,
+      "colorDepth": 71,
+      "pixelDepth": 71,
+      "pointerCoarse": 71,
+      "hover": 71,
+      "timezoneOffsetMin": 71,
+      "gpu": 71,
+      "connection": 71,
+      "cookieEnabled": 71,
+      "doNotTrack": 71,
+      "webdriver": 71,
+      "clientHints": 12,
+      "battery": 12,
+      "webgpu": 69,
+      "cookies": 70
+    }
+  },
+  "after": {
+    "events": 299,
+    "bytes": 97385,
+    "eventsWithLegacyData": 0,
+    "expiredEventsRemoved": 0,
+    "serviceActive": true,
+    "health": {
+      "ok": true
+    }
+  },
+  "backup": {
+    "path": "/root/kirpich-events.pre-scrub-20261231.jsonl",
+    "deletedWith": "shred -u",
+    "remainingArchiveCopiesFound": 0
+  },
+  "schedule": {
+    "unit": "kirpich-analytics-archive.timer",
+    "calendar": "daily 04:20 UTC",
+    "nextRun": "2027-01-01T04:20:00Z",
+    "active": true
+  },
+  "privacy": "Only counts and field names are recorded; no IP, geolocation, identifiers or raw event values are included."
+}

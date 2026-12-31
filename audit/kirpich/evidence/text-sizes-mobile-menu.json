@@ -7,7 +7,7 @@
     "cls": "kicker"
   },
   {
-    "text": "версия 1.7.0",
+    "text": "версия 1.7.1",
     "px": 10,
     "tag": "div",
     "id": "",
@@ -32,6 +32,13 @@
     "px": 10.5,
     "tag": "button",
     "id": "btnAnalytics",
+    "cls": "link-btn"
+  },
+  {
+    "text": "о данных",
+    "px": 10.5,
+    "tag": "button",
+    "id": "btnPrivacy",
     "cls": "link-btn"
   }
 ]
