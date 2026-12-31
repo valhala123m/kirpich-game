@@ -67,9 +67,24 @@
     "outline": "solid 2px rgb(255, 228, 168)",
     "boxShadow": false,
     "rect": [
-      859,
+      824,
       857,
       63,
+      18
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnPrivacy",
+    "cls": "link-btn",
+    "text": "О данных, статистике и доступности",
+    "outline": "solid 2px rgb(255, 228, 168)",
+    "boxShadow": false,
+    "rect": [
+      898,
+      857,
+      60,
       18
     ],
     "hiddenByAncestor": false
@@ -145,9 +160,24 @@
     "outline": "solid 2px rgb(255, 228, 168)",
     "boxShadow": false,
     "rect": [
-      859,
+      824,
       857,
       63,
+      18
+    ],
+    "hiddenByAncestor": false
+  },
+  {
+    "tag": "button",
+    "id": "btnPrivacy",
+    "cls": "link-btn",
+    "text": "О данных, статистике и доступности",
+    "outline": "solid 2px rgb(255, 228, 168)",
+    "boxShadow": false,
+    "rect": [
+      898,
+      857,
+      60,
       18
     ],
     "hiddenByAncestor": false
@@ -164,36 +194,6 @@
       45,
       54,
       54
-    ],
-    "hiddenByAncestor": false
-  },
-  {
-    "tag": "button",
-    "id": "btnStart",
-    "cls": "btn btn-big",
-    "text": "В первый полёт!",
-    "outline": "solid 4px rgb(255, 255, 255)",
-    "boxShadow": true,
-    "rect": [
-      529,
-      678,
-      382,
-      84
-    ],
-    "hiddenByAncestor": false
-  },
-  {
-    "tag": "button",
-    "id": "btnWardrobe",
-    "cls": "chip-btn",
-    "text": "Мастерская 0: 0 кирпичиков, обликов 1 из 9",
-    "outline": "solid 2px rgb(255, 255, 255)",
-    "boxShadow": true,
-    "rect": [
-      507,
-      771,
-      209,
-      39
     ],
     "hiddenByAncestor": false
   }

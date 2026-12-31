@@ -10,7 +10,7 @@
     "text": "Облики",
     "px": 11,
     "tag": "button",
-    "id": "",
+    "id": "tabSkins",
     "cls": "shop-tab is-active"
   },
   {
@@ -24,7 +24,7 @@
     "text": "Аксессуары",
     "px": 11,
     "tag": "button",
-    "id": "",
+    "id": "tabAccessories",
     "cls": "shop-tab"
   },
   {
@@ -38,7 +38,7 @@
     "text": "Следы",
     "px": 11,
     "tag": "button",
-    "id": "",
+    "id": "tabTrails",
     "cls": "shop-tab"
   },
   {

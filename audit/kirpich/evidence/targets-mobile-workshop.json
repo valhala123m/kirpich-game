@@ -15,21 +15,21 @@
   },
   {
     "el": "button",
-    "id": "",
+    "id": "tabSkins",
     "text": "Облики 1/9",
     "w": 84,
     "h": 21
   },
   {
     "el": "button",
-    "id": "",
+    "id": "tabAccessories",
     "text": "Аксессуары 0/3",
     "w": 107,
     "h": 21
   },
   {
     "el": "button",
-    "id": "",
+    "id": "tabTrails",
     "text": "Следы 0/2",
     "w": 78,
     "h": 21

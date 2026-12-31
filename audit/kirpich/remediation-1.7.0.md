@@ -6,7 +6,8 @@
 
 Исходный аудит: [audit-report.md](audit-report.md) (состояние до 1.7.0). Здесь — статус каждой находки после исправлений, новые доказательства и незакрытые пункты.
 
-**Финальный чек-лист и реестр остаточного риска:** [final-checklist-1.7.0.md](final-checklist-1.7.0.md).
+**Финальный чек-лист и реестр остаточного риска:** [final-checklist-1.7.0.md](final-checklist-1.7.0.md).  
+**Продолжение в 1.7.1:** [remediation-1.7.1.md](remediation-1.7.1.md), [final-checklist-1.7.1.md](final-checklist-1.7.1.md).
 
 ## 1. Итог
 
