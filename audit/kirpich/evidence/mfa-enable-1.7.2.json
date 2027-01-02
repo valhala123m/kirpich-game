@@ -1,0 +1,50 @@
+{
+  "date": "2027-01-02",
+  "release": "1.7.2",
+  "commit": "b4320b443a22b5fe801effb98012a01cfa793a5e",
+  "ciRun": 52931645215,
+  "releaseRun": 52931670122,
+  "deployStamp": "20270102-175322",
+  "artifacts": {
+    "exeSha256": "26397d5f275540c6f20f8af491beb04d8eb49bcabc2ea531af5781d04f1d7ae4",
+    "zipSha256": "fb5710956c5116872064fc657e965f35021f0fda4b662e113ce52fab2ff3cc4c",
+    "ciSelfTest": {
+      "ok": true,
+      "collectionsOk": true,
+      "playingOk": true,
+      "overOk": true,
+      "pauseCheck": "true:playing"
+    },
+    "attestationVerification": "exit 0 for exe, zip, sbom.cdx.json, provenance.json",
+    "provenance": {
+      "gitCommit": "b4320b443a22b5fe801effb98012a01cfa793a5e",
+      "gitDirty": "no"
+    }
+  },
+  "mfa": {
+    "enabled": true,
+    "scheme": "TOTP",
+    "algorithm": "SHA1",
+    "digits": 6,
+    "periodSeconds": 30,
+    "replayProtection": "persisted last accepted counter in /var/lib/kirpich-analytics/totp-last-step.json",
+    "secretLocation": "/etc/kirpich-analytics/kirpich.env (ADMIN_TOTP_SECRET), not in git",
+    "enrollmentFile": "deploy/server/kirpich-mfa-enroll.txt (gitignored, local only)",
+    "publicSession": {
+      "authenticated": false,
+      "authRequired": true,
+      "totpRequired": true
+    },
+    "bearerWithAdminKey": 401,
+    "productionLoginWithPasswordAndTotp": 200,
+    "productionStatsWithSession": 200,
+    "productionLogout": 200,
+    "apiTokenConfigured": false
+  },
+  "tests": {
+    "local": "15/15 PASS (including tests/mfa.mjs)",
+    "siteLive": "15/15 PASS",
+    "axe": "0 violations in 15 states; game UI unchanged from 1.7.1 except version string"
+  },
+  "privacy": "No TOTP secret, admin key, session cookie or API token is recorded in this file."
+}

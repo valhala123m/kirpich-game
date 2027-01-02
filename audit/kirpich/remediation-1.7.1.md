@@ -4,7 +4,7 @@
 **Релиз:** тег `v1.7.1` → commit `38d3d9c03c157b58f07146f672b3fa9783501a86`  
 **CI:** run `52924468652` (main) — success; **Release:** run `52924492861` — success, включая GitHub OIDC/Sigstore-аттестацию  
 **Деплой на сайт:** stamp `20261231-074332`; сервис `kirpich-analytics` и таймер `kirpich-analytics-archive.timer` активны  
-**Финальный чек-лист:** [final-checklist-1.7.1.md](final-checklist-1.7.1.md)
+**Финальный чек-лист:** [final-checklist-1.7.1.md](final-checklist-1.7.1.md). **Продолжение:** [remediation-1.7.2.md](remediation-1.7.2.md), [final-checklist-1.7.2.md](final-checklist-1.7.2.md)
 
 Финальные артефакты в `dist/` — скачанные из Release run `52924492861` и проверенные `gh attestation verify`:
 

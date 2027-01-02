@@ -66,18 +66,22 @@ rm -f /tmp/kirpich-* /tmp/cloudflared-swich.yml
 systemctl status kirpich-analytics cloudflared-swich swich --no-pager
 journalctl -u kirpich-analytics -n 50 --no-pager
 curl -fsS http://127.0.0.1:8796/api/health
-curl -fsS -H "Authorization: Bearer $ADMIN_KEY" https://kirpich.zakenl2valakas.xyz/api/stats | head -c 300
+curl -fsS -H "Authorization: Bearer $ADMIN_API_TOKEN" https://kirpich.zakenl2valakas.xyz/api/stats | head -c 300
 ```
 
+После включения TOTP `Authorization: Bearer $ADMIN_KEY` отклоняется. Для
+скриптов задайте отдельный `ADMIN_API_TOKEN` в env; для ручной проверки
+войдите в панель по паролю и коду TOTP.
+
 Публичные эндпоинты:
-- `GET /` — страница входа и дашборд (данные приходят только с `Authorization: Bearer <ADMIN_KEY>`);
-- `GET /play/` — публичная браузерная игра 1.6.1 (без пароля); `GET /play` → `301` на `/play/`.
+- `GET /` — страница входа и дашборд (данные приходят по сессии после пароля+TOTP или по отдельному `Authorization: Bearer <ADMIN_API_TOKEN>`);
+- `GET /play/` — публичная браузерная игра 1.7.2 (без пароля); `GET /play` → `301` на `/play/`.
   Отдаются только `index.html`, `style.css`, `game.js`, `analytics.js`, `analytics-config.js`
   по белому списку в `server.mjs`; остальные пути, включая `/play/server.mjs` и обходы
   каталога, получают `404`;
 - `POST /api/login` — проверка пароля и выдача HttpOnly-cookie `kirpich_session` (по галочке «Запомнить меня» — на 30 дней, иначе сессионная); `POST /api/logout` — выход и отзыв токена; `GET /api/session` — проверка входа;
 - `POST /collect?k=<INGEST_KEY>` — приём событий от игры (CORS только для своих origin, без пароля администратора);
-- `GET /api/stats`, `/api/export.csv`, `/api/export.json` — только с паролем администратора;
+- `GET /api/stats`, `/api/export.csv`, `/api/export.json` — только после входа (сессия или `ADMIN_API_TOKEN`);
 - `GET /api/health` — краткий статус.
 
 Токен сессии — HMAC-подпись от `ADMIN_KEY`; пароль в браузере не хранится. При смене `ADMIN_KEY` все старые cookie сразу перестают действовать. Отозванные через `/api/logout` токены сохраняются в `revoked-sessions.json` в data-каталоге и переживают рестарт. Без галочки «Запомнить меня» токен живёт 12 часов; с галочкой — 30 дней.
@@ -372,3 +376,11 @@ curl -fsS http://127.0.0.1:8796/accessibility/ | head -c 120
 перезапустите сервис (пароль снова станет единственным фактором), либо
 замените секрет новым и заново привяжите аутентификатор. Для проверки кода без
 раскрытия секрета в истории команд: `node tools\totp.mjs code --env-file deploy\server\kirpich.env`.
+
+## Фактический результат 1.7.2 (02.01.2027, stamp `20270102-175322`)
+
+- CI run `52931645215` и Release run `52931670122` — success; тег `v1.7.2`, commit `b4320b4`. Артефакты аттестованы (exe SHA-256 `26397d5f…7ae4`, zip `fb5710956…cc4c`); CI-собранный `.exe` прошёл самопроверку.
+- На сервер установлены `server.mjs`, `dashboard.html`, `totp.mjs`, обновлены пять файлов игры; сервис перезапущен. `/play/` отдаёт «версия 1.7.2», `/api/health` — `{"ok":true}`.
+- В `/etc/kirpich-analytics/kirpich.env` добавлен `ADMIN_TOTP_SECRET`; после перезапуска `/api/session` возвращает `totpRequired:true`. Проверено: вход с паролем и кодом TOTP — 200, `/api/stats` с сессией — 200, logout — 200, `Authorization: Bearer <ADMIN_KEY>` — 401.
+- Файл подключения владельца `deploy/server/kirpich-mfa-enroll.txt` создан локально и добавлен в `.gitignore`; в git и отчётах секрета нет. Для скриптов при необходимости задайте отдельный `ADMIN_API_TOKEN`.
+- `tests/site-live.mjs` — 15/15; локальный набор — 15/15 (включая `tests/mfa.mjs`). Модель угроз — [THREAT_MODEL.md](../../THREAT_MODEL.md), актуальный чек-лист — [final-checklist-1.7.2.md](../../audit/kirpich/final-checklist-1.7.2.md).
